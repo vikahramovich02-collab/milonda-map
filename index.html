@@ -1,0 +1,1710 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="build" content="20261210175747">
+<title>Карта процессов · Милонда</title>
+<meta name="claude:search" content="Интерактивная карта бизнес-процессов компании, которая продаёт профессиональную косметику для волос: оптовые продажи, маркетинг, розница, экспорт, закупка, доставка и свой бренд. По клику на процесс видно, как он устроен сейчас и что можно автоматизировать. Кнопки подсвечивают, что уже ведётся в 1С, что делается вручную и что можно автоматизировать.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: one-row header → status filters → [rail (outline / departments) | scroll area + detail panel in flow]. Light only. */
+:root{
+  /* Mary DS tokens */
+  --bg:#FCFCFC; --surface:#FFFFFF; --sunk:#F6F6F7; --fg:#262633; --muted:#494F5C; --faint:rgba(73,79,92,.5);
+  --line:rgba(73,79,92,.35); --line-hl:#262633; --border:rgba(73,79,92,.12); --chip:rgba(255,255,255,.96);
+  --pain:#D93A2B; --pain-bg:#FDF2F1; --focus:#5961FF; --main:#5961FF; --dot:transparent;
+  --shadow:0 1px 2px rgba(20,22,30,.08); --pop:0 8px 24px rgba(73,79,92,.14);
+  --font:"Onest",-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro",system-ui,"Segoe UI",Roboto,sans-serif;
+  --d-clients:#E5822A;
+  --d-orders:#C24E3B;
+  --d-gov:#5A57D6;
+  --d-marketing:#D9577A;
+  --d-retail:#0A97C2;
+  --d-export:#8A4DC4;
+  --d-buying:#A57A43;
+  --d-logistics:#7A8A2C;
+  --d-product:#119E8D;
+  --d-management:#2A2E37;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.45;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.app{max-width:1600px;margin:0 auto;display:flex;flex-direction:column;gap:12px;height:100%}
+
+/* header */
+header.top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+header.top h1{margin:0;font-size:16px;font-weight:500;white-space:nowrap;display:flex;align-items:center;gap:12px;color:var(--muted)}
+header.top h1 .logo{height:20px;width:auto;display:block}
+header.top h1 span{padding-left:12px;border-left:1px solid var(--input,rgba(73,79,92,.18))}
+.tabs{display:inline-flex;background:var(--sunk);border-radius:999px;padding:3px;gap:2px}
+.tabs button{border:0;background:none;padding:6px 14px;border-radius:999px;cursor:pointer;font-weight:500;color:var(--muted);white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--fg);box-shadow:var(--shadow)}
+.tabs .n{color:var(--faint);font-weight:400;margin-left:5px;font-variant-numeric:tabular-nums}
+.search-trigger{flex:1 1 220px;max-width:460px;min-width:0;height:38px;display:flex;align-items:center;gap:10px;padding:0 10px 0 12px;border:1px solid var(--input,rgba(73,79,92,.18));background:var(--surface);border-radius:999px;color:var(--faint);cursor:pointer;text-align:left}
+.search-trigger:hover{border-color:var(--focus);color:var(--fg)}
+.search-trigger span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+kbd.k{font:11px var(--font);color:var(--faint);border:1px solid var(--border);border-radius:5px;padding:1px 6px}
+.legwrap{position:relative;margin-left:auto}
+.iconbtn{width:38px;height:38px;border:1px solid var(--input,rgba(73,79,92,.18));background:var(--surface);border-radius:999px;cursor:pointer;font-weight:500;color:var(--muted)}
+.iconbtn:hover,.iconbtn[aria-expanded="true"]{color:var(--fg);border-color:var(--fg)}
+.legpop{position:absolute;right:0;top:46px;z-index:40;width:min(360px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--border);border-radius:20px;box-shadow:var(--pop);padding:16px 18px;display:flex;flex-direction:column;gap:14px;font-size:13px}
+.legpop h4{margin:0 0 6px;font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.legpop ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.legpop li{display:flex;align-items:center;gap:10px;color:var(--muted)}
+.legpop li b{color:var(--fg);font-weight:500}
+.legpop .deps{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.sw{width:11px;height:11px;border-radius:3px;background:var(--h);flex:none}
+.sv{display:inline-block;width:24px;height:12px;border-radius:3px;border:1.5px solid var(--d-production);flex:none;vertical-align:-2px}
+.sv.said{background:var(--d-production)}
+.sv.site{background:color-mix(in srgb,var(--d-production) 62%,#fff)}
+.sv.wish{background:color-mix(in srgb,var(--d-production) 16%,#fff)}
+.sv.hyp{background:#fff;border-style:dashed}
+.pain{font-size:10px;font-weight:500;color:var(--pain);background:var(--pain-bg);padding:1px 6px;border-radius:4px;white-space:nowrap}
+
+/* filters row */
+.bar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.bar .lbl{font-size:12px;color:var(--faint);margin-right:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--border);border-radius:999px;background:var(--surface);cursor:pointer;font-size:12.5px;color:var(--muted)}
+.chip[aria-pressed="true"]{border-color:var(--fg);color:var(--fg);background:var(--sunk)}
+.chip .n{font-variant-numeric:tabular-nums;color:var(--faint)}
+.stbtn{display:none;align-items:center;gap:7px;height:32px;padding:0 12px;border:1px solid var(--border);border-radius:999px;background:var(--surface);font:inherit;font-size:13px;color:var(--fg);cursor:pointer;white-space:nowrap}
+.stbtn .sv{width:16px;height:10px}
+#stLbl{display:inline-flex;align-items:center;gap:7px}
+.dbg{display:none}
+.viewport{touch-action:pan-x pan-y}
+.drawer .hdl{display:none}
+.stbtn::after{content:'';width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg) translate(-1px,-1px);flex:none}
+.stbtn[aria-expanded="true"]::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.bar .clr{border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:12.5px;padding:0 4px}
+.main{display:grid;grid-template-columns:236px minmax(0,1fr);gap:12px;flex:1;min-height:0;transition:grid-template-columns .2s}
+.main.norail{grid-template-columns:52px minmax(0,1fr)}
+.rail{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:8px;overflow:auto;min-height:0;display:flex;flex-direction:column;gap:2px;scrollbar-width:thin}
+.rail-h{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 2px 6px 8px;position:sticky;top:-8px;background:var(--surface);z-index:1;margin:-8px -8px 4px;padding:10px 8px 8px 16px;border-bottom:1px solid var(--border)}
+.rail-t{font-size:13px;font-weight:500;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail-x{all:unset;box-sizing:border-box;width:28px;height:28px;border-radius:999px;display:grid;place-items:center;color:var(--faint);cursor:pointer;flex:none}
+.rail-x:hover{background:var(--sunk);color:var(--fg)}
+.rail-x:focus-visible{outline:2px solid var(--focus)}
+.rail-x svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.rail h3{margin:10px 8px 4px;font-size:11px;font-weight:500;color:var(--faint);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+.rail .it{all:unset;box-sizing:border-box;display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:0 10px;align-items:center;width:100%;min-height:36px;padding:5px 8px;border-radius:10px;cursor:pointer;position:relative}
+.rail .it:hover{background:var(--sunk)}
+.rail .it[aria-pressed="true"],.rail .it.cur{background:color-mix(in srgb,var(--h,var(--main)) 10%,var(--surface))}
+.rail .it:focus-visible{outline:2px solid var(--focus)}
+.rail .ri{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:color-mix(in srgb,var(--h) 12%,#fff);color:var(--h);grid-row:span 2;align-self:center}
+.rail .ri svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.rail .ri.num{font-size:11px;font-weight:500;background:var(--sunk);color:var(--muted);font-variant-numeric:tabular-nums;border-radius:999px}
+.rail .it.cur .ri.num{background:var(--main);color:#fff}
+.rail .nm{font-size:13px;font-weight:500;line-height:1.25;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail .ct{font-size:11px;color:var(--faint);background:rgba(73,79,92,.06);border-radius:999px;padding:1px 7px;font-variant-numeric:tabular-nums;grid-row:span 2}
+.rail .ow{font-size:11px;color:var(--faint);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;grid-column:2}
+.rail .it.one{grid-template-columns:24px minmax(0,1fr)}
+.rail .it.one .ri{grid-row:auto}
+/* collapsed strip */
+.rail.min{padding:8px 6px;align-items:center;overflow-x:hidden}
+.rail.min .rail-h{margin:-8px -6px 4px;padding:8px 0 6px;justify-content:center;width:calc(100% + 12px)}
+.rail.min .rail-t,.rail.min h3,.rail.min .nm,.rail.min .ct,.rail.min .ow{display:none}
+.rail.min .rail-x svg{transform:rotate(180deg)}
+.rail.min .it{grid-template-columns:24px;width:36px;min-height:36px;padding:6px;justify-items:center;gap:0}
+.rail.min .ri{grid-row:auto}
+.board{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;min-height:0;display:flex}
+.scroll{flex:1;min-width:0;overflow:auto;background:var(--bg);scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){.scroll{scroll-behavior:auto}}
+
+/* ===== path view ===== */
+.pathwrap{position:relative;padding:28px 32px 56px 44px}
+.path{position:relative;display:flex;flex-direction:column;--c1:minmax(300px,460px);--c2:minmax(250px,330px);--gut:104px;max-width:910px}
+.phase{display:flex;align-items:center;gap:12px;margin:0 0 14px;font-size:11.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.phase::after{content:"";flex:1;height:1px;background:var(--border)}
+.phase span{color:var(--faint);font-weight:400;letter-spacing:0;text-transform:none}
+.prow{display:grid;grid-template-columns:var(--c1) var(--c2);column-gap:var(--gut);align-items:start}
+.mcol{display:flex;flex-direction:column;min-width:0}
+.bcol{display:flex;flex-direction:column;gap:12px;min-width:0;padding-top:0}
+.startlbl{font-size:11.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--main);margin:0 0 8px}
+.endlbl{font-size:12.5px;color:var(--muted);margin-top:4px;display:flex;align-items:center;gap:8px}
+.endlbl b{color:var(--main);font-weight:500}
+
+/* Mary node anatomy: coloured shell → header with icon → white inner card → pill chips */
+.pc,.gc{--shell:linear-gradient(177deg,var(--h) 4%,color-mix(in srgb,var(--h) 62%,#fff) 34%,color-mix(in srgb,var(--h) 26%,#fff) 94%);--hfg:#fff;
+  position:relative;background:var(--shell);border:0;border-radius:16px;padding:8px 4px 4px;display:flex;flex-direction:column;gap:5px;cursor:pointer;text-align:left;transition:opacity .15s,box-shadow .15s}
+.pc{width:100%}
+.pc:hover,.gc:hover{box-shadow:var(--pop)}
+.pc.k-site,.gc.k-site{--shell:linear-gradient(177deg,color-mix(in srgb,var(--h) 70%,#fff) 4%,color-mix(in srgb,var(--h) 42%,#fff) 40%,color-mix(in srgb,var(--h) 18%,#fff) 94%)}
+.pc.k-wish,.gc.k-wish{--shell:color-mix(in srgb,var(--h) 14%,#fff);--hfg:color-mix(in srgb,var(--h) 72%,#262633)}
+.pc.k-hyp,.gc.k-hyp,.pc.fork,.gc.fork{--shell:rgba(73,79,92,.07);--hfg:rgba(73,79,92,.62)}
+.pc.first,.pc.last{--shell:#262633;--hfg:#fff}
+.pc .hd,.gc .hd{display:flex;align-items:center;gap:4px;padding:0 5px;height:16px;font-size:11px;font-weight:500;color:var(--hfg);white-space:nowrap;flex:none}
+.pc .hd svg,.gc .hd svg{width:14px;height:14px;flex:none;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.pc .hd .tg,.gc .hd .tg{flex:1;overflow:hidden;text-overflow:ellipsis}
+.num,.gn{margin-left:auto;flex:none;display:inline-grid;place-items:center;min-width:20px;height:16px;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.3);color:inherit;font-size:11px;font-weight:500;font-variant-numeric:tabular-nums}
+.k-wish .num,.k-hyp .num,.fork .num,.k-wish .gn,.k-hyp .gn,.fork .gn{background:rgba(73,79,92,.08)}
+.pc .bd,.gc .bd{background:rgba(255,255,255,.98);border-radius:12px;padding:10px 8px 6px;display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}
+.pc .tt{font-size:14px;font-weight:500;line-height:1.3;color:var(--fg);text-wrap:balance}
+.pc .tx{font-size:12px;color:var(--muted);line-height:1.4}
+.ft{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.chipx{display:inline-flex;align-items:center;gap:4px;background:rgba(73,79,92,.05);border-radius:50px;padding:3px 7px;font-size:11px;line-height:1.2;color:rgba(73,79,92,.6);white-space:nowrap}
+.chipx.pain{background:rgba(217,58,43,.1);color:var(--pain)}
+.chipx.onp{color:var(--main);background:rgba(89,97,255,.08)}
+.badge{position:absolute;top:-10px;left:50%;transform:translateX(-50%);z-index:2;background:#262633;color:#fff;border:1.5px solid #fff;border-radius:50px;padding:2px 10px;font-size:11px;font-weight:500;white-space:nowrap}
+.opts{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.opt{all:unset;box-sizing:border-box;display:grid;grid-template-columns:20px 1fr auto;gap:8px;align-items:center;width:100%;padding:5px 8px;border-radius:50px;border:1px solid rgba(73,79,92,.12);background:#fff;cursor:pointer;font-size:12px}
+.opt:hover{border-color:var(--main);background:color-mix(in srgb,var(--main) 6%,#fff)}
+.opt:focus-visible{outline:2px solid var(--focus)}
+.opt b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:500;background:var(--sunk);color:var(--muted)}
+.opt em{font-style:normal;font-size:11px;color:var(--faint);white-space:nowrap}
+.opt.next b{background:var(--main);color:#fff}
+.opt.next em{color:var(--main)}
+.conn{position:relative;flex:1;min-height:44px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:0}
+.conn::before{content:"";position:absolute;left:50%;top:0;bottom:7px;width:2px;background:var(--main);transform:translateX(-50%)}
+.conn::after{content:"";position:absolute;left:50%;bottom:0;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:9px solid var(--main);transform:translateX(-50%)}
+.conn .cl{position:absolute;left:calc(50% + 10px);top:50%;transform:translateY(-50%);font-size:11.5px;color:var(--muted);background:var(--chip);padding:1px 6px;border-radius:4px;white-space:nowrap}
+
+.pc.br .tt{font-size:13px}
+.pc.br .tx{font-size:11.5px}
+.bfrom{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--faint)}
+.bfrom b{font-weight:500;color:var(--muted)}
+.ret{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;align-self:flex-start;padding:3px 8px;border:1px dashed rgba(73,79,92,.35);border-radius:50px;font-size:11px;color:var(--muted);cursor:pointer}
+.ret:hover{border-color:var(--fg);color:var(--fg)}
+.ret:focus-visible{outline:2px solid var(--focus)}
+
+svg.over{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.ed{fill:none;stroke:var(--line);stroke-width:1.6;transition:opacity .15s,stroke .15s}
+.ed.dash{stroke-dasharray:5 5}
+.ed.hl{stroke:var(--main);stroke-width:2.2}
+.mk{fill:var(--line)} .mkh{fill:var(--main)}
+.olabel{position:absolute;transform:translate(-50%,-50%);width:72px;text-align:center;font-size:10px;line-height:1.2;color:var(--muted);background:var(--chip);padding:2px 3px;border-radius:4px;pointer-events:none;transition:opacity .15s}
+.olabel.hl{color:var(--main);font-weight:500}
+.path.dim .pc:not(.hl){opacity:.28}
+.pathwrap.dim .ed:not(.hl){opacity:.18}
+.pathwrap.dim .olabel:not(.hl){opacity:.25}
+.pc.sel,.gc.sel{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--main),var(--pop)}
+.pc.flash,.gc.flash{animation:flash 1.2s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--h) 60%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+
+/* ===== whole-business graph ===== */
+.gwrap{flex:1;min-width:0;position:relative;display:flex;overflow:hidden}
+.viewport{flex:1;min-width:0;overflow:auto;cursor:grab;overscroll-behavior:contain;background:var(--bg)}
+.viewport.dragging{cursor:grabbing;user-select:none}
+.stage{position:relative}
+.canvas{position:absolute;left:0;top:0;transform-origin:0 0}
+.vhint{position:absolute;left:12px;top:10px;z-index:5;font-size:12px;color:var(--muted);background:var(--chip);border:1px solid var(--border);border-radius:999px;padding:5px 10px;pointer-events:none;max-width:calc(100% - 24px)}
+.vhint b{font-weight:500;color:var(--fg)}
+.vhint{pointer-events:auto}
+.svc-t{display:inline-flex;align-items:center;gap:5px;cursor:pointer;color:var(--muted)}
+.svc-t input{accent-color:var(--main);margin:0}
+.canvas.nosvc .ge.svc,.canvas.nosvc .glabel.svc{display:none}
+.zoom{position:absolute;bottom:12px;left:12px;z-index:6;display:flex;gap:2px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:3px;box-shadow:var(--shadow)}
+.zoom button{border:0;background:none;min-width:30px;height:28px;padding:0 8px;border-radius:999px;cursor:pointer;font-size:13px}
+.zoom button:hover{background:var(--sunk)}
+.zoom .zv{min-width:48px;color:var(--muted);font-variant-numeric:tabular-nums;cursor:default}
+.mini{position:absolute;right:12px;bottom:12px;z-index:7;width:220px;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--pop);padding:10px 12px}
+.mini-h{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.mini-h button{border:0;background:none;cursor:pointer;color:var(--muted);font-size:16px;line-height:1;width:24px;height:22px;border-radius:6px}
+.mini canvas{display:block;width:100%;cursor:pointer;border-radius:6px}
+.mini-f{font-size:11.5px;color:var(--faint);text-align:center;margin-top:6px}
+.mini.min canvas,.mini.min .mini-f{display:none}
+.mini.min{width:auto}.mini.min .mini-h{margin:0;gap:10px}
+svg.gedges{position:absolute;inset:0;overflow:visible;pointer-events:none}
+.ge{fill:none;stroke:rgba(73,79,92,.32);stroke-width:1.3;transition:opacity .15s,stroke .15s}
+.ge.svc{stroke:rgba(73,79,92,.3);stroke-dasharray:2 4}
+.ge.hov{stroke:var(--main);stroke-width:2}
+.glabel.hov{display:block!important;color:var(--main);font-weight:500;z-index:3}
+.ge.seq{stroke:color-mix(in srgb,var(--h) 65%,#fff);stroke-width:2}
+.ge.dash{stroke-dasharray:5 5}
+.ge.hl{stroke:var(--main);stroke-width:2.4}
+.gmk{fill:var(--line)} .gmkh{fill:var(--main)} .gmks{fill:rgba(73,79,92,.55)}
+.canvas.dim .ge:not(.hl){opacity:.12}
+.glabel{position:absolute;transform:translate(-50%,-50%);font-size:10.5px;line-height:1.2;color:var(--muted);background:var(--chip);padding:1px 5px;border-radius:4px;white-space:nowrap;pointer-events:none;max-width:150px;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s}
+.glabel.hl{color:var(--main);font-weight:500;max-width:none;z-index:3}
+.canvas.dim .glabel:not(.hl){opacity:.15}
+.canvas.zlo .glabel:not(.hl){display:none}
+.colh{position:absolute;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;white-space:nowrap;transition:opacity .15s;background:var(--chip);padding:2px 6px 2px 4px;border-radius:6px;margin-left:-4px}
+.colh i{width:11px;height:11px;border-radius:3px;background:var(--h)}
+.colh span{font-weight:400;font-size:11.5px;color:var(--muted)}
+.canvas.dim .colh:not(.hl){opacity:.3}
+.gc{position:absolute;width:var(--cw);height:var(--ch)}
+.gc .tt{font-size:13px;font-weight:500;line-height:1.3;color:var(--fg)}
+.gc .tx{font-size:11px;color:var(--muted);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.canvas.dim .gc:not(.hl){opacity:.22}
+
+/* ===== detail panel (in flow) ===== */
+.drawer{width:380px;flex:none;border-left:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;overflow:hidden}
+.drawer .dh{padding:14px 16px 12px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px;border-top:4px solid var(--h)}
+.drawer .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.drawer .ddept{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;min-width:0}
+.drawer .ddept i{width:10px;height:10px;border-radius:3px;background:var(--h);flex:none}
+.drawer .x{border:0;background:var(--sunk);width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:16px;line-height:1;flex:none}
+.drawer h2{margin:0;font-size:19px;font-weight:500;line-height:1.25;text-wrap:balance}
+.drawer .stp{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.drawer .db{padding:14px 16px 18px;overflow:auto;display:flex;flex-direction:column;gap:16px}
+.drawer .db p{margin:0}
+.drawer h4{margin:0 0 6px;font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.drawer ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.drawer li button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:10px 1fr;gap:1px 10px;align-items:start;width:100%;padding:6px 8px;margin:0 -8px;border-radius:8px;cursor:pointer}
+.drawer li button:hover{background:var(--sunk)}
+.drawer li button:focus-visible{outline:2px solid var(--focus)}
+.drawer li i{width:10px;height:10px;border-radius:3px;background:var(--h);margin-top:4px}
+.drawer li .t{font-weight:500;font-size:13px}
+.drawer li .s{grid-column:2;font-size:12px;color:var(--muted)}
+.drawer .none{color:var(--faint);font-size:13px}
+.drawer .src a{color:var(--muted);font-size:13px}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.abtn{border:1px solid var(--input,rgba(73,79,92,.18));background:var(--surface);border-radius:999px;padding:6px 13px;cursor:pointer;font-size:12.5px;font-weight:500}
+.abtn:hover{background:var(--sunk)}
+
+/* ===== search palette ===== */
+.sheet-bg{position:fixed;inset:0;z-index:50;background:rgba(14,14,15,.35);display:flex;justify-content:center;align-items:flex-start;
+  padding:max(10vh,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+.sheet{width:min(640px,100%);max-height:min(70vh,640px);background:var(--surface);border-radius:20px;box-shadow:0 8px 24px rgba(73,79,92,.14),0 0 0 1px rgba(73,79,92,.06);display:flex;flex-direction:column;overflow:hidden}
+.sheet-head{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-bottom:1px solid var(--border);color:var(--faint)}
+.sheet-head input{flex:1;min-width:0;height:36px;border:0;background:none;font:inherit;font-size:14px;color:var(--fg);outline:none}
+.sheet-head input::placeholder{color:rgba(73,79,92,.4)}
+.sheet-x{border:0;background:none;padding:4px;cursor:pointer;color:var(--faint);display:flex}
+.sheet-x:hover kbd{color:var(--fg);border-color:var(--fg)}
+.sheet-filters{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--border)}
+.dchips{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.dchips::-webkit-scrollbar{display:none}
+.dchip{flex:none;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border:0;border-radius:999px;background:none;cursor:pointer;font-size:12px;color:var(--muted);white-space:nowrap}
+.dchip:hover{background:var(--sunk)}
+.dchip i{width:7px;height:7px;border-radius:2px;background:var(--h)}
+.dchip[aria-pressed="true"]{background:#262633;color:#fff}
+.s-count{font-size:12px;color:var(--faint);white-space:nowrap}
+.s-count:empty{display:none}
+.steps{list-style:none;margin:0;padding:6px 8px 8px;overflow:auto;display:flex;flex-direction:column;gap:1px;min-height:0}
+.steps .lh{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--faint);padding:12px 10px 4px}
+.steps .lh:first-child{padding-top:6px}
+.steps .lh i{width:8px;height:8px;border-radius:2px;background:var(--h)}
+.step{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:8px minmax(0,1fr) auto auto;gap:10px;align-items:center;min-height:36px;padding:6px 10px;border-radius:10px;cursor:pointer}
+.step i{width:8px;height:8px;border-radius:2px;background:var(--h)}
+.step.k-site i{background:color-mix(in srgb,var(--h) 62%,#fff)}
+.step.k-wish i{background:color-mix(in srgb,var(--h) 25%,#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--h) 60%,#fff)}
+.step.k-hyp i{background:#fff;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--h) 70%,#fff)}
+.step:hover,.step.act{background:var(--sunk)}
+.step.act{box-shadow:inset 0 0 0 1px rgba(73,79,92,.12)}
+.st-t{font-size:13px;color:var(--fg);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-w{font-size:12px;color:var(--faint);white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+.st-tag{font-size:11px;color:rgba(73,79,92,.6);background:rgba(73,79,92,.06);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.st-tag.onp{color:var(--main);background:rgba(89,97,255,.08)}
+.steps .empty{color:var(--muted);padding:24px 10px;font-size:13px}
+.sheet-foot{display:flex;gap:16px;align-items:center;padding:8px 16px;border-top:1px solid var(--border);font-size:12px;color:var(--faint)}
+.sheet-foot .sf-r{margin-left:auto}
+.sheet-foot kbd.k{margin-right:3px}
+mark{background:rgba(89,97,255,.14);color:inherit;border-radius:2px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:#0E0E0F;color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;box-shadow:var(--pop)}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:1180px){.drawer{width:340px}}
+@media (max-width:980px){
+  .main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  .main.norail{grid-template-columns:1fr}
+  .rail,.rail.min{flex-direction:row;gap:6px;overflow-x:auto;padding:8px;border-radius:12px;align-items:center}
+  .rail h3,.rail .rail-h,.rail .ow,.rail .ct{display:none!important}
+  .rail .it,.rail.min .it{display:inline-flex;width:auto;min-height:32px;white-space:nowrap;gap:8px;border:1px solid var(--border);border-radius:999px;padding:3px 10px 3px 4px;flex:none}
+  .rail.min .nm{display:block}
+  .board{position:relative}
+  .drawer{position:absolute;left:8px;right:8px;bottom:8px;width:auto;max-height:62%;border:1px solid var(--border);border-radius:14px;box-shadow:var(--pop)}
+}
+@media (max-width:760px){
+  .pathwrap{padding:20px 14px 40px 14px}
+  .prow{grid-template-columns:1fr}
+  .bcol{padding:0 0 12px 24px;border-left:2px dashed var(--line);margin:0 0 0 20px}
+  .bcol:empty{display:none;border:0}
+  svg.over,.olabel{display:none}
+  .conn{min-height:36px}
+  header.top h1{font-size:17px}
+  .sheet-bg{padding-top:12px}.sheet{max-height:80vh}.st-w{display:none}
+  /* iOS Safari зумит страницу при фокусе в поле со шрифтом < 16px — на телефоне все поля 16px */
+  .sheet .sheet-head input,#gate .gate-f input,body input[type=text],body input[type=search],body input[type=password]{font-size:16px}
+  .mini{display:none}
+  .vhint,.sheet-foot{display:none}
+  /* статусы — одна плашка с выпадающим списком */
+  .bar{position:relative;flex-wrap:nowrap}
+  .bar .lbl{display:none}
+  .stbtn{display:inline-flex}
+  .bar:not(.open) .filters{display:none!important}
+  .bar.open .filters{display:flex!important;flex-direction:column;gap:2px;position:absolute;left:0;top:40px;z-index:40;min-width:260px;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--pop);padding:6px}
+  .bar.open .filters .chip{justify-content:flex-start;height:40px;border-color:transparent;border-radius:10px;font-size:14px}
+  .bar.open .filters .chip .n{margin-left:auto}
+  /* панель шага — нижняя шторка: фикс. у низа экрана, затемнение, ручка, свайп вниз закрывает */
+  .dbg:not([hidden]){display:block;position:fixed;inset:0;z-index:48;background:rgba(38,38,51,.32)}
+  .drawer{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-height:78dvh;z-index:49;border:0;border-radius:20px 20px 0 0;box-shadow:0 -10px 32px rgba(38,38,51,.22);padding-bottom:env(safe-area-inset-bottom,0px);transition:transform .22s}
+  .drawer.swiping{transition:none}
+  .drawer .hdl{display:block;width:36px;height:4px;border-radius:2px;background:rgba(73,79,92,.25);margin:8px auto 0;flex:none}
+  .drawer .dh{border-top:0;padding-top:10px;touch-action:none}
+  .drawer .dh .ddept::before{content:'';display:none}
+  .drawer h2{font-size:20px}
+  .drawer .db{padding-bottom:28px}
+  .scroll{touch-action:pan-x pan-y}
+}
+
+
+/* ===== дополнения ===== */
+.mlogo{display:inline-flex;align-items:center;gap:7px;color:#0E0E0F;flex:none}
+.mlogo svg{width:22px;height:22px;display:block}
+.mlogo b{font-size:21px;font-weight:600;line-height:1;letter-spacing:-.01em}
+header.top h1{color:var(--muted)}
+.gptbtn{font:inherit;font-size:13px;font-weight:500;color:#fff;background:#0E0E0F;border:0;border-radius:10px;padding:0 14px;height:36px;cursor:pointer;white-space:nowrap;flex:none}
+.gptbtn:hover{background:#262633}
+.scn{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;position:relative;z-index:2}
+.scn button{font:inherit;font-size:14px;font-weight:500;color:var(--fg);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:8px 14px;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+.scn button span{color:var(--faint);font-variant-numeric:tabular-nums}
+.scn button[aria-pressed="true"]{background:#0E0E0F;border-color:#0E0E0F;color:#fff}
+.scn button[aria-pressed="true"] span{color:rgba(255,255,255,.6)}
+.tomap{font:inherit;font-size:13px;color:#0064FF;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.scnmap{position:absolute;top:52px;left:12px;right:12px;z-index:3;display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none}
+.scnmap>*{pointer-events:auto}
+.scnmap span{font-size:12.5px;color:var(--muted);background:var(--surface);border-radius:999px;padding:5px 4px 5px 10px}
+.scnmap button{font:inherit;font-size:12.5px;font-weight:500;color:var(--fg);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:5px 11px;cursor:pointer;box-shadow:0 1px 2px rgba(14,14,15,.06)}
+.scnmap button[aria-pressed="true"]{background:#0E0E0F;border-color:#0E0E0F;color:#fff}
+.gc .stepn{position:absolute;top:-11px;left:-11px;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:#0E0E0F;color:#fff;font-size:13px;font-weight:600;display:grid;place-items:center;z-index:2;box-shadow:0 0 0 2px #fff;white-space:nowrap}
+.gc .stepn.br{background:#fff;color:#0E0E0F;box-shadow:0 0 0 1.5px #0E0E0F;font-weight:500;font-size:11px}
+.canvas[data-scn] .gc.hl{box-shadow:0 0 0 2px #fff,0 0 0 4px #0E0E0F,var(--pop)}
+.scn-who{margin:0 0 22px;font-size:14px;color:var(--muted);max-width:760px;line-height:1.45;position:relative;z-index:2}
+.chipx.wish,.tag.wish{background:#fff;color:var(--muted);box-shadow:inset 0 0 0 1px rgba(73,79,92,.3)}
+.chipx.hyp,.tag.hyp{background:#fff;color:var(--muted);box-shadow:inset 0 0 0 1px rgba(73,79,92,.3);border-style:dashed}
+.path .pc.hl{box-shadow:0 0 0 2px #fff,0 0 0 4px #0064FF,var(--pop)}
+@media (max-width:760px){.gptbtn{order:5}}
+.deph{position:absolute;width:232px;display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:10px;background:var(--h);color:#fff;font-size:13px}
+.deph svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.deph b{font-weight:500;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deph span{font-size:12px;opacity:.75;font-variant-numeric:tabular-nums}
+.canvas.dim .deph{opacity:.45}
+.colh .cd{font-weight:500;color:var(--h);margin-right:-2px}
+.colh .cd::after{content:" ·";color:var(--faint);font-weight:400}
+.chipx.crm{background:rgba(73,79,92,.07);color:var(--muted)}
+.chipx.nocrm{background:#fff;color:var(--fg);box-shadow:inset 0 0 0 1px rgba(38,38,51,.28)}
+.chipx.auto{color:#0064FF;background:rgba(73,79,92,.05)}
+.chipx svg,.mk svg,.how svg,.tag svg{width:10px;height:10px;flex:none;fill:currentColor}
+.gc .gn{opacity:.85}
+/* режимы подсветки */
+.bar .mode{display:inline-flex;align-items:center;gap:7px}
+.bar .mk{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:5px;flex:none}
+.mk.crm{background:rgba(73,79,92,.14)}
+.mk.nocrm{background:#fff;box-shadow:inset 0 0 0 1.5px #262633}
+.mk.auto{background:rgba(73,79,92,.07);color:#0064FF}
+.chip[data-m="crm"][aria-pressed="true"]{border-color:#494F5C}
+.chip[data-m="nocrm"][aria-pressed="true"]{border-color:#262633;background:#262633;color:#fff}
+.chip[data-m="nocrm"][aria-pressed="true"] .n{color:rgba(255,255,255,.6)}
+.chip[data-m="auto"][aria-pressed="true"]{border-color:#0064FF;color:#0064FF;background:var(--surface)}
+.bar .note{flex:1 1 320px;min-width:0;font-size:12.5px;color:var(--muted);margin-left:6px;line-height:1.35}
+.bar .note b{color:var(--fg);font-weight:500}
+.canvas[data-mode="crm"] .gc.hl{box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(73,79,92,.55),var(--pop)}
+.canvas[data-mode="nocrm"] .gc.hl{box-shadow:0 0 0 2px #fff,0 0 0 4px #262633,var(--pop)}
+.canvas[data-mode="auto"] .gc.hl{box-shadow:0 0 0 2px #fff,0 0 0 4px #0064FF,var(--pop)}
+/* rail: отдел → подотделы */
+.rail .dh3{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;margin:10px 0 2px;padding:5px 8px;border-radius:8px;font-size:11px;font-weight:500;color:var(--faint);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;white-space:nowrap;overflow:hidden}
+.rail .dh3 i{width:8px;height:8px;border-radius:2px;background:var(--h);flex:none}
+.rail .dh3 span{overflow:hidden;text-overflow:ellipsis;flex:1}
+.rail .dh3 em{font-style:normal;letter-spacing:0;font-variant-numeric:tabular-nums}
+.rail .dh3:hover{background:var(--sunk);color:var(--fg)}
+.rail .dh3[aria-pressed="true"]{color:var(--fg);background:color-mix(in srgb,var(--h) 10%,var(--surface))}
+.rail .dh3:focus-visible{outline:2px solid var(--focus)}
+.rail .it.sub{padding-left:14px}
+.rail.min .dh3{display:none}
+.rail.min .it.sub{padding:6px}
+/* панель шага */
+.drawer .tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;border-radius:999px;padding:3px 9px}
+.tag.crm{background:rgba(73,79,92,.07);color:var(--muted)}
+.tag.nocrm{background:#262633;color:#fff}
+.tag.auto{background:rgba(73,79,92,.05);color:#0064FF}
+.tag.help{background:rgba(73,79,92,.07);color:var(--muted)}
+.box{border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.box .bt{font-size:13px;font-weight:500;color:var(--fg)}
+.box p{font-size:13px;color:var(--muted)}
+.box.dark{background:#F6F6F7;border-color:transparent}
+.box.blue{background:rgba(73,79,92,.05);border-color:transparent}
+.box.blue .bt{color:#0064FF}
+ol.subs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;counter-reset:s}
+ol.subs li{position:relative;border:1px solid var(--border);border-left:3px solid var(--h);border-radius:10px;padding:9px 11px 10px 12px;display:flex;flex-direction:column;gap:3px;counter-increment:s}
+ol.subs li b{font-size:13.5px;font-weight:500;color:var(--fg)}
+ol.subs li b::before{content:counter(s) ". ";color:var(--faint);font-weight:400}
+ol.subs li p{margin:0;font-size:13px;color:var(--muted);line-height:1.4}
+.how{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;color:#0064FF;line-height:1.35;margin-top:2px}
+.how svg{margin-top:3px}
+.drawer.mode-auto ol.subs li{border-left-color:#0064FF}
+@media (max-width:760px){.bar .note{display:none}.mlogo b{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1><span class="mlogo" aria-label="Mary"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="currentColor" d="M18.2598 0C27.9085 0 35.7305 7.82196 35.7305 17.4707C35.7304 27.1194 27.9085 34.9414 18.2598 34.9414C8.61109 34.9414 0.789124 27.1194 0.789062 17.4707C0.789062 7.82198 8.61105 3.12901e-05 18.2598 0ZM18.2559 3.17676C16.4135 3.1771 14.8162 6.48912 14.0234 11.335C13.247 7.77426 11.772 5.36925 10.0781 5.36914C7.57752 5.36914 5.5498 10.6098 5.5498 17.0742C5.54983 23.5386 7.57754 28.7793 10.0781 28.7793C11.628 28.7792 12.9944 26.7653 13.8105 23.6953C14.499 29.345 16.229 33.3531 18.2559 33.3535C19.9608 33.3535 21.4549 30.5174 22.2969 26.2539C23.1108 28.2413 24.3116 29.501 25.7236 29.5762C28.6256 29.7301 31.3166 24.826 31.7334 18.623C32.1501 12.42 30.1354 7.26647 27.2334 7.1123C25.4284 7.01655 23.7047 8.87701 22.5596 11.79C21.7943 6.69743 20.1554 3.17676 18.2559 3.17676Z"/></svg><b>mary</b></span><span>Карта процессов · Милонда</span></h1>
+    <div class="tabs" aria-label="Вид">
+      <button type="button" role="tab" id="tab-path" aria-selected="true">Путь клиента<span class="n">6 сценариев</span></button>
+      <button type="button" role="tab" id="tab-full" aria-selected="false">Вся карта<span class="n">65</span></button>
+    </div>
+    <button type="button" class="search-trigger" id="openAll" aria-haspopup="dialog">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span>Найти процесс: заказ, акция, тендер, остатки, скидка…</span><kbd class="k">/</kbd>
+    </button>
+    <button type="button" class="gptbtn" id="gptBtn">Скопировать для ChatGPT</button>
+    <div class="legwrap">
+      <button type="button" class="iconbtn" id="legBtn" aria-expanded="false" aria-controls="legPop" aria-label="Как читать карту">?</button>
+      <div class="legpop" id="legPop" hidden>
+        <div><h4>Цвет = отдел</h4><div class="deps" id="legDeps"></div></div>
+        <div><h4>Метки на карточке</h4><ul>
+          <li><span class="chipx crm">1С</span> <b>Уже в 1С</b> · заказы, счета, продажи, остатки</li>
+          <li><span class="chipx nocrm">вручную</span> <b>Делается вручную</b> · люди, Excel, мессенджеры</li>
+          <li><span class="chipx auto"><svg viewBox="0 0 10 10"><path d="M6 0 1 6h3l-1 4 5-6H5z"/></svg>авто</span> <b>Можно автоматизировать</b> · без этой метки решает человек, система помогает</li>
+          <li><span class="chipx wish">хотят</span> <b>Пожелание</b> · сейчас так не делают</li>
+          <li><span class="chipx hyp">предложение</span> <b>Логичный шаг</b> · на встрече подробно не обсуждали</li>
+          <li>Цифра в шапке карточки — из скольких шагов состоит процесс</li>
+        </ul></div>
+        <div><h4>Как пользоваться</h4><ul>
+          <li><b>Путь клиента</b> показывает, как салон проходит от знакомства до постоянных заказов</li>
+          <li><b>Вся карта</b> показывает все отделы и связи между ними. Кнопки «Сценарий клиента» подсвечивают на ней путь выбранного клиента и нумеруют шаги</li>
+          <li>Нажмите на процесс: как он устроен сейчас, что можно сделать и с чем он связан</li>
+          <li>Слева отделы и их части, нажатие подсвечивает</li>
+          <li><kbd class="k">/</kbd> поиск по всем 65 процессам</li>
+          <li>⌘ + колесо — масштаб, тянуть мышкой — двигать</li>
+        </ul></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="bar" id="bar"><span class="lbl">Показать:</span><button type="button" class="stbtn" id="stBtn" aria-expanded="false"><span id="stLbl">Показать: всё</span></button><div class="filters" id="filters" style="display:contents"></div><button type="button" class="clr" id="clrF" hidden>сбросить</button><span class="note" id="note"></span></div>
+
+  <div class="main">
+    <nav class="rail" id="rail" aria-label="Отделы"></nav>
+    <section class="board" id="board" aria-label="Карта">
+      <div class="scroll" id="scroll">
+        <div class="pathwrap" id="pathv"><div class="scn" id="scn"></div><p class="scn-who"><span id="scnWho"></span> <button type="button" class="tomap" id="toMap">Показать этот сценарий на всей карте</button></p><div class="path" id="path"></div><svg class="over" id="over" aria-hidden="true"></svg></div>
+      </div>
+      <div class="gwrap" id="gwrap" hidden>
+        <div class="viewport" id="vp"><div class="stage" id="stage"><div class="canvas" id="cv"></div></div></div>
+        <div class="vhint">Стрелка — передача между процессами · пунктир — возврат · <b>нажмите</b> на процесс, чтобы увидеть шаги · <label class="svc-t"><input type="checkbox" id="svcT" checked> связи руководства</label></div>
+        <div class="scnmap" id="scnMap"><span>Сценарий клиента:</span></div>
+        <div class="zoom"><button type="button" id="zout" aria-label="Уменьшить">−</button><button type="button" class="zv" id="zval" tabindex="-1">100%</button><button type="button" id="zin" aria-label="Увеличить">+</button><button type="button" id="zfit">Целиком</button></div>
+        <div class="mini" id="mini"><div class="mini-h"><span>Обзор · 65 процессов</span><button type="button" id="miniBtn" aria-label="Свернуть обзор">−</button></div><canvas id="miniC" width="392" height="300"></canvas><div class="mini-f">Нажмите на нужное место</div></div>
+      </div>
+      <div class="dbg" id="dbg" hidden></div>
+      <aside class="drawer" id="drawer" hidden aria-live="polite"></aside>
+    </section>
+  </div>
+</div>
+
+<div class="sheet-bg" id="sheet" hidden role="dialog" aria-modal="true" aria-label="Поиск по процессам">
+  <div class="sheet">
+    <div class="sheet-head">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Найти процесс: заказ, акция, тендер, остатки, скидка…" autocomplete="off" aria-label="Поиск по процессам" aria-controls="list">
+      <button type="button" class="sheet-x" id="sClose" aria-label="Закрыть"><kbd class="k">Esc</kbd></button>
+    </div>
+    <div class="sheet-filters"><div class="dchips" id="sDept" aria-label="Отдел"></div><span class="s-count" id="sCount" aria-live="polite"></span></div>
+    <ul class="steps" id="list"></ul>
+    <div class="sheet-foot"><span><kbd class="k">↑</kbd><kbd class="k">↓</kbd> выбрать</span><span><kbd class="k">↵</kbd> открыть на карте</span><span class="sf-r">65 процессов · 10 отделов</span></div>
+  </div>
+</div>
+
+<script id="cg-data" type="application/json">{"depts":[{"id":"clients","label":"Клиенты опта","color":"#E5822A","owner":"Руководитель отдела продаж · 12 торговых представителей"},{"id":"orders","label":"Оптовые заказы","color":"#C24E3B","owner":"Торговые представители"},{"id":"gov","label":"Тендеры и своё производство","color":"#5A57D6","owner":""},{"id":"marketing","label":"Маркетинг","color":"#D9577A","owner":"Маркетолог · дизайнер · специалист по соцсетям"},{"id":"retail","label":"Розничные магазины","color":"#0A97C2","owner":"9 магазинов"},{"id":"export","label":"Экспорт и маркетплейсы","color":"#8A4DC4","owner":""},{"id":"buying","label":"Закупка у поставщиков","color":"#A57A43","owner":"Менеджер по закупкам"},{"id":"logistics","label":"Склад и доставка","color":"#7A8A2C","owner":"Склад в Минске · водители"},{"id":"product","label":"Свой бренд и технологи","color":"#119E8D","owner":"Технологи · дизайнер"},{"id":"management","label":"Руководство и данные","color":"#2A2E37","owner":"Директор · руководители"}],"lanes":[{"id":"o_base","dept":"clients","label":"Клиенты и план","owner":"Руководитель отдела продаж","dlabel":"Клиенты опта"},{"id":"o_order","dept":"orders","label":"Сбор заказов к машине","owner":"Торговый представитель","dlabel":"Оптовые заказы"},{"id":"o_new","dept":"clients","label":"Новые клиенты","owner":"Торговый представитель","dlabel":"Клиенты опта"},{"id":"o_gov","dept":"gov","label":"Санатории и медучреждения","owner":"","dlabel":"Тендеры и своё производство"},{"id":"m_promo","dept":"marketing","label":"Акции","owner":"Маркетолог · дизайнер","dlabel":"Маркетинг"},{"id":"m_cont","dept":"marketing","label":"Соцсети и видео","owner":"Специалист по соцсетям","dlabel":"Маркетинг"},{"id":"r_shop","dept":"retail","label":"Магазин и продавцы","owner":"Продавцы","dlabel":"Розничные магазины"},{"id":"r_disc","dept":"retail","label":"Покупатели с картой","owner":"","dlabel":"Розничные магазины"},{"id":"e_dist","dept":"export","label":"Дистрибьюторы за рубежом","owner":"","dlabel":"Экспорт и маркетплейсы"},{"id":"e_mp","dept":"export","label":"Маркетплейсы","owner":"","dlabel":"Экспорт и маркетплейсы"},{"id":"b_calc","dept":"buying","label":"Расчёт заказа","owner":"Менеджер по закупкам","dlabel":"Закупка у поставщиков"},{"id":"b_sup","dept":"buying","label":"Работа с поставщиком","owner":"Менеджер по закупкам","dlabel":"Закупка у поставщиков"},{"id":"l_in","dept":"logistics","label":"Поставка из-за границы","owner":"Перевозчики","dlabel":"Склад и доставка"},{"id":"l_out","dept":"logistics","label":"Развоз по Беларуси","owner":"Водители","dlabel":"Склад и доставка"},{"id":"p_new","dept":"product","label":"Новый продукт своего бренда","owner":"Технологи · дизайнер","dlabel":"Свой бренд и технологи"},{"id":"p_tech","dept":"product","label":"Технологи","owner":"Технологи-парикмахеры","dlabel":"Свой бренд и технологи"},{"id":"pr_sew","dept":"gov","label":"Одноразовые изделия","owner":"","dlabel":"Тендеры и своё производство"},{"id":"g_ctrl","dept":"management","label":"Контроль и данные","owner":"Директор","dlabel":"Руководство и данные"}],"nodes":[{"id":"ob1","lane":"o_base","order":0,"title":"База салонов и магазинов","detail":"В базе все известные салоны и торговые точки: и те, кто покупает, и те, кто пока нет. Сейчас с компанией работают 28% этой базы.","owner":"Руководитель отдела продаж","crm":null,"crmNote":"","kind":"said","auto":"Подсказка представителю: кто давно не заказывал и кто ещё ни разу не покупал","ak":"auto","subs":[{"t":"Кто считается постоянным","x":"Клиент, который заказывает не реже одного раза в квартал. Постоянные дают около 80% продаж.","h":"Список «скоро выпадет из постоянных» собирается сам"},{"t":"Салон полностью наш","x":"Салон красит нашей краской. Такие заказывают чаще всех: краска расходуется каждый день.","h":"Отметка в карточке салона по истории покупок"},{"t":"Берёт только отдельные средства","x":"Красит краской конкурента, а у нас берёт уход или стайлинг. Заказывает реже, примерно раз в два месяца.","h":"Подсказка, что ещё предложить попробовать"}]},{"id":"ob2","lane":"o_base","order":1,"title":"План продаж на месяц","detail":"В начале месяца каждому торговому представителю ставят план продаж.","owner":"Руководитель отдела продаж","crm":null,"crmNote":"","kind":"said","auto":"План и его выполнение видны каждый день, без ручных сводок","ak":"auto","subs":[{"t":"План представителю","x":"Ставится в начале месяца.","h":"План лежит рядом со списком его клиентов"},{"t":"Сколько уже сделано","x":"Продажи по клиентам представителя с начала месяца.","h":"Считается само из заказов в 1С"}]},{"id":"ob3","lane":"o_base","order":2,"title":"У каждого представителя свои клиенты","detail":"Клиенты закреплены по территории: в каждой области свой представитель, в Минске двое. Всего их 12. Если представитель уходит, его клиентов делят между остальными.","owner":"Руководитель отдела продаж","crm":null,"crmNote":"","kind":"said","auto":"Клиент передаётся вместе с историей: что и когда заказывал, с кем в салоне общаться","ak":"auto","subs":[{"t":"Территории","x":"Области и Минск.","h":"Список клиентов по территории в одном месте"},{"t":"Представитель ушёл","x":"Клиентов распределяют между оставшимися.","h":"Новый человек сразу видит историю каждого салона"}]},{"id":"ob4","lane":"o_base","order":3,"title":"Категории клиентов","detail":"Оптовые клиенты разделены на категории: крупные и остальные.","owner":"Руководитель отдела продаж","crm":null,"crmNote":"","kind":"said","auto":"Категория клиента пересчитывается сама по объёму закупок","ak":"auto","subs":[{"t":"Крупные клиенты","x":"Им больше внимания: их знают лично и поздравляют с праздниками.","h":"Список крупных клиентов всегда актуален"},{"t":"Остальные","x":"Основная масса салонов и точек.","h":"Видно, кто растёт и может перейти в крупные"}]},{"id":"oo1","lane":"o_order","order":0,"title":"Связаться с клиентом перед машиной","detail":"Машина едет в регион два раза в месяц. За несколько дней до неё представитель приходит в салон или пишет в мессенджер и собирает заказ.","owner":"Торговый представитель","crm":false,"crmNote":"Визиты и переписка в мессенджерах. Многим клиентам сейчас удобнее писать, чем встречаться.","kind":"said","auto":"Напоминание «скоро машина, что привезти?» уходит клиентам само","ak":"auto","subs":[{"t":"Когда машина","x":"В каждый регион два раза в месяц.","h":"Дата ближайшей машины подставляется в сообщение"},{"t":"Кому написать","x":"Всем постоянным клиентам представителя.","h":"Список собирается сам, с учётом того, как часто салон заказывает"},{"t":"Кто в салоне заказывает","x":"Где-то директор, где-то администратор, где-то сам мастер, а платит директор. Люди меняются.","h":"В карточке салона записано, кто заказывает и кто платит"}]},{"id":"oo2","lane":"o_order","order":1,"title":"Принять заказ и внести в 1С","detail":"Представитель набирает заказ клиента в 1С с планшета. Если клиенту нужен счёт, отправляет счёт.","owner":"Торговый представитель","crm":true,"crmNote":"Заказ и счёт оформляются в 1С.","kind":"said","auto":"Клиент пишет заказ в мессенджер, помощник находит эти товары в 1С и готовит заказ. Представитель только подтверждает","ak":"auto","subs":[{"t":"Заказ","x":"Представитель вносит позиции вручную.","h":"Заказ из сообщения клиента собирается сам, человек проверяет"},{"t":"Счёт","x":"Отправляют тем, кому он нужен.","h":"Счёт уходит клиенту сразу после подтверждения заказа"},{"t":"Ответ клиенту","x":"Клиенту важно знать, когда приедет заказ.","h":"Сообщение «заказ принят, машина будет такого-то числа» уходит само"}]},{"id":"oo3","lane":"o_order","order":2,"title":"Товара нет в наличии","detail":"Бывает, что нужной позиции нет на складе. Представитель обязан предупредить клиента и предложить, чем её заменить.","owner":"Торговый представитель","crm":false,"crmNote":"Представитель сам замечает, чего нет, и сам подбирает замену.","kind":"said","auto":"Замена подсказывается прямо при наборе заказа","ak":"auto","subs":[{"t":"Предупредить клиента","x":"Сказать сразу, а не когда приехала машина.","h":"Сообщение клиенту готовится само"},{"t":"Предложить замену","x":"Похожая позиция, которая есть на складе.","h":"Список замен по каждому товару"}]},{"id":"oo4","lane":"o_order","order":3,"title":"Предложить акции месяца","detail":"Каждый месяц есть акционные предложения. Представитель должен проработать их с каждым клиентом. Заодно клиентам отправляют описания новинок.","owner":"Торговый представитель","crm":false,"crmNote":"Каждую акцию и каждую новинку представитель рассылает своим клиентам картинками в мессенджере, вручную.","kind":"said","auto":"Акция уходит каждому клиенту сама и с теми товарами, которые ему подходят","ak":"auto","subs":[{"t":"Картинка с акцией","x":"Готовит дизайнер.","h":"Приходит представителю готовой, вместе со списком клиентов"},{"t":"Рассылка","x":"Представитель отправляет каждому клиенту сам.","h":"Одна кнопка на всех его клиентов"},{"t":"Что подходит клиенту","x":"Салону, который красит нашей краской, нужно одно. Тому, кто берёт только уход, другое.","h":"Подбор по истории покупок"}]},{"id":"oo5","lane":"o_order","order":4,"title":"Отгрузочный лист","detail":"Список клиентов, которые сделали заказ в эту машину: адрес доставки, телефон, форма оплаты.","owner":"Торговый представитель","crm":null,"crmNote":"","kind":"said","auto":"Лист собирается сам из принятых заказов","ak":"auto","subs":[{"t":"Кто в машине","x":"Клиенты с заказом к этой дате.","h":"Из заказов в 1С"},{"t":"Что нужно водителю","x":"Адрес, телефон, как клиент платит.","h":"Из карточки клиента"}]},{"id":"oo7","lane":"o_order","order":5,"title":"Клиент получил заказ","detail":"Водитель привозит заказ в салон, клиент принимает товар.","owner":"Торговый представитель","crm":null,"crmNote":"","kind":"hyp","auto":"Отметка о доставке и сообщение клиенту уходят сами","ak":"help","subs":[{"t":"Передача","x":"Товар и документы.","h":"Отметка водителя в телефоне"},{"t":"Если что-то не так","x":"Не та позиция или повреждение.","h":"Обращение сразу попадает представителю"}]},{"id":"oo6","lane":"o_order","order":6,"title":"Оплата заказа","detail":"Клиент оплачивает заказ. Форма оплаты записана в отгрузочном листе.","owner":"Торговый представитель","crm":null,"crmNote":"","kind":"hyp","auto":"Оплата отмечается в заказе, долг виден представителю и руководителю","ak":"auto","subs":[{"t":"Как платит клиент","x":"По счёту или при получении.","h":"Записано в карточке клиента"},{"t":"Не оплатил вовремя","x":"Нужно напомнить.","h":"Напоминание клиенту и задача представителю"}]},{"id":"oo8","lane":"o_order","order":7,"title":"Следующий заказ","detail":"Клиенты заказывают в разном ритме: кто-то в каждую машину, два раза в месяц, кто-то раз в месяц, кто-то раз в два-три месяца.","owner":"Торговый представитель","crm":false,"crmNote":"Представитель сам помнит, кому и когда пора напомнить.","kind":"said","auto":"Напоминание приходит по привычному ритму каждого клиента","ak":"auto","subs":[{"t":"Ритм клиента","x":"Как часто он обычно заказывает.","h":"Считается по истории заказов"},{"t":"Пора напомнить","x":"Клиент обычно уже заказал бы, а заказа нет.","h":"Сообщение клиенту или задача представителю"}]},{"id":"oo9","lane":"o_order","order":8,"title":"Клиент перестал заказывать","detail":"Если клиент не заказывал больше квартала, он перестаёт считаться постоянным.","owner":"Торговый представитель","crm":null,"crmNote":"","kind":"hyp","auto":"Сигнал представителю и руководителю до того, как клиент ушёл совсем","ak":"auto","subs":[{"t":"Кто затих","x":"Давно нет заказа.","h":"Список собирается сам"},{"t":"Почему","x":"Ушёл к другому бренду, закрылся, сменился закупщик.","h":"Причина записывается в карточке салона"}]},{"id":"on1","lane":"o_new","order":0,"title":"Обход новых салонов","detail":"Когда машина ушла, представитель ходит по салонам и торговым точкам, которые с компанией ещё не работают, знакомится и рассказывает о брендах.","owner":"Торговый представитель","crm":false,"crmNote":"","kind":"said","auto":"Готовый список, куда идти: салоны из базы, которые ещё не покупали","ak":"help","subs":[{"t":"Кого обходить","x":"Салоны и точки на его территории, которые пока не клиенты.","h":"Список из базы с адресами"},{"t":"Итог визита","x":"Что сказали, с кем работают сейчас.","h":"Короткая заметка в карточке салона, видна руководителю"}]},{"id":"on2","lane":"o_new","order":1,"title":"Мастера, которые работают на дому","detail":"Многие парикмахеры стали самозанятыми и принимают клиентов дома. Представитель по квартирам не пойдёт, таких мастеров можно найти только через соцсети.","owner":"Торговый представитель","crm":false,"crmNote":"Находят через соцсети.","kind":"said","auto":"Заявка из соцсетей сразу попадает к представителю нужного региона","ak":"auto","subs":[{"t":"Где искать","x":"Соцсети.","h":"Реклама и посты ведут в один канал заявок"},{"t":"Кому передать","x":"Представителю по территории мастера.","h":"Передаётся автоматически по городу"}]},{"id":"on3","lane":"o_new","order":2,"title":"Первый заказ нового клиента","detail":"Новый салон или мастер делает первый заказ. Его заносят в базу и закрепляют за представителем.","owner":"Торговый представитель","crm":null,"crmNote":"","kind":"hyp","auto":"Карточка клиента создаётся один раз, дальше все заказы и переписка в ней","ak":"auto","subs":[{"t":"Завести клиента","x":"Название, адрес, кто заказывает, кто платит.","h":"Карточка из переписки или визита"},{"t":"Закрепить за представителем","x":"По территории.","h":"Автоматически по адресу"}]},{"id":"og1","lane":"o_gov","order":0,"title":"Найти тендер","detail":"Санатории и медучреждения покупают одноразовые изделия (полотенца, воротнички, халаты собственного производства) в основном через госзакупки.","owner":"","crm":null,"crmNote":"","kind":"said","auto":"Подходящие тендеры приходят каждое утро одним сообщением","ak":"auto","subs":[{"t":"Где искать","x":"Площадки госзакупок.","h":"Подборка под профиль компании собирается сама"},{"t":"Что хочет заказчик","x":"Условия и техническое задание.","h":"Короткое описание без скачивания всех документов"}]},{"id":"og2","lane":"o_gov","order":1,"title":"Назначить цену","detail":"Главный критерий в тендере — цена. Важно знать, по какой цене выигрывали раньше и кто.","owner":"","crm":null,"crmNote":"","kind":"said","auto":"История прошлых закупок в одном месте: кто выиграл, по какой цене. Плюс подсказка цены","ak":"help","subs":[{"t":"Прошлые результаты","x":"Какая компания выиграла и за сколько.","h":"Собираются автоматически по каждому заказчику"},{"t":"Наша цена","x":"Чуть ниже цены, которая побеждала раньше.","h":"Система предлагает цену, решение за человеком"}]},{"id":"og3","lane":"o_gov","order":2,"title":"Подать заявку на тендер","detail":"Компания готовит документы и подаёт заявку на площадке госзакупок.","owner":"","crm":null,"crmNote":"","kind":"hyp","auto":"Комплект документов собирается из шаблонов, сроки подачи под контролем","ak":"auto","subs":[{"t":"Документы","x":"Комплект для участия.","h":"Собирается из шаблонов"},{"t":"Срок подачи","x":"Нельзя пропустить.","h":"Напоминание заранее"}]},{"id":"og4","lane":"o_gov","order":3,"title":"Поставка по выигранному тендеру","detail":"Изделия поставляют заказчику в срок по договору.","owner":"","crm":null,"crmNote":"","kind":"hyp","auto":"Сроки поставок по всем договорам видны в одном месте","ak":"auto","subs":[{"t":"Что и когда поставить","x":"По условиям договора.","h":"Календарь поставок"},{"t":"Документы","x":"Закрывающие документы заказчику.","h":"Готовятся из данных договора"}]},{"id":"mp1","lane":"m_promo","order":0,"title":"Понять, что продаётся, а что нет","detail":"Маркетолог смотрит статистику продаж: что берут хорошо, что стоит на складе, что принесёт деньги.","owner":"Маркетолог · дизайнер","crm":true,"crmNote":"Основание — статистика продаж.","kind":"said","auto":"Отчёт «что растёт, что залежалось» готов к началу месяца сам","ak":"auto","subs":[{"t":"Что идёт хорошо","x":"Можно поддержать рекламой.","h":"Список собирается из продаж"},{"t":"Что залежалось","x":"Кандидаты на акцию.","h":"Список собирается из продаж и остатков"}]},{"id":"mp2","lane":"m_promo","order":1,"title":"Придумать акции на месяц","detail":"Каждый месяц нужны отдельные предложения для опта, для розницы и для экспорта. Это разные покупатели.","owner":"Маркетолог · дизайнер","crm":false,"crmNote":"Маркетолог составляет акции сам.","kind":"said","auto":"Помощник предлагает варианты акций по статистике, маркетолог выбирает","ak":"help","subs":[{"t":"Для опта","x":"Салоны и торговые точки.","h":"Вариант акции с расчётом"},{"t":"Для розницы","x":"Покупатели девяти магазинов.","h":"Вариант акции с расчётом"},{"t":"Для экспорта","x":"Дистрибьюторы в России и Казахстане.","h":"Вариант акции с расчётом"}]},{"id":"mp3","lane":"m_promo","order":2,"title":"Оформить картинки и буклеты","detail":"Дизайнер оформляет каждую акцию и каждую новинку. Дизайнер в штате один.","owner":"Маркетолог · дизайнер","crm":false,"crmNote":"Всё рисует один дизайнер. С нейросетями пока не работает.","kind":"said","auto":"Картинки с товаром делаются в нейросети за минуты, без фотосессии. Дизайнер правит и утверждает","ak":"help","subs":[{"t":"Картинка акции","x":"Для рассылки клиентам и для соцсетей.","h":"Заготовка из фото товара и текста акции"},{"t":"Описание новинки","x":"Что за продукт и как работает.","h":"Текст по материалам технологов"}]},{"id":"mp5","lane":"m_promo","order":3,"title":"Итоги акции","detail":"После акции стоит понять, сработала ли она: что продалось лучше и у кого.","owner":"Маркетолог · дизайнер","crm":null,"crmNote":"","kind":"hyp","auto":"Сравнение продаж до и во время акции готово само","ak":"auto","subs":[{"t":"Что продалось","x":"По товарам акции.","h":"Из продаж в 1С"},{"t":"У кого сработало","x":"Опт, розница, экспорт.","h":"Отдельно по каждому каналу"}]},{"id":"mc1","lane":"m_cont","order":0,"title":"Instagram и канал в Max","detail":"Компания ведёт Instagram. Для России начали канал в Max, но пока непонятно, кто его читает.","owner":"Специалист по соцсетям","crm":false,"crmNote":"Ведёт специалист по соцсетям.","kind":"said","auto":"План постов и черновики текстов готовит помощник, специалист правит","ak":"help","subs":[{"t":"Instagram","x":"Основная площадка.","h":"Черновики постов по плану акций и новинок"},{"t":"Max","x":"Канал для российской аудитории.","h":"Те же материалы, без двойной работы"}]},{"id":"mc2","lane":"m_cont","order":1,"title":"Видео про каждый продукт","detail":"Про каждый продукт хочется показать, как он работает и какой даёт результат.","owner":"Специалист по соцсетям","crm":false,"crmNote":"Нужно снимать, продуктов много.","kind":"wish","auto":"Короткие ролики собираются из фото товара и объяснений технолога","ak":"help","subs":[{"t":"Что показать","x":"Как продукт действует.","h":"Сценарий по материалам технологов"},{"t":"Где показать","x":"Соцсети и рассылки клиентам.","h":"Один ролик расходится по всем каналам"}]},{"id":"mc3","lane":"m_cont","order":2,"title":"Сообщения и заявки из соцсетей","detail":"Люди пишут в Instagram: мастера, салоны, обычные покупатели. Каждому нужно ответить и передать дальше.","owner":"Специалист по соцсетям","crm":null,"crmNote":"","kind":"hyp","auto":"Все сообщения в одном окне, заявка сразу уходит нужному человеку","ak":"auto","subs":[{"t":"Кто пишет","x":"Мастер, салон, покупатель.","h":"Помощник определяет по первому сообщению"},{"t":"Кому передать","x":"Представителю, магазину или технологу.","h":"Передаётся автоматически"}]},{"id":"mc4","lane":"m_cont","order":3,"title":"Поздравления клиентов опта","detail":"Крупных клиентов знают лично и поздравляют с праздниками. Системы для всех клиентов нет: в каждом салоне свой человек, и они меняются.","owner":"Специалист по соцсетям","crm":false,"crmNote":"Поздравляют только крупных, по памяти.","kind":"said","auto":"Напоминание о дне рождения и празднике каждого важного клиента","ak":"auto","subs":[{"t":"Кого поздравлять","x":"Директор, администратор или мастер, смотря кто заказывает.","h":"Записано в карточке салона"},{"t":"Когда","x":"Дни рождения и праздники.","h":"Напоминание представителю заранее"}]},{"id":"rs1","lane":"r_shop","order":0,"title":"Ассортимент магазина","detail":"У компании 9 магазинов, это около 38% оборота. В них продают свои четыре бренда и марки других поставщиков, выбор шире, чем в опте.","owner":"Продавцы","crm":null,"crmNote":"","kind":"said","auto":"Единая база товаров: что это, для чего, с чем сочетается. У продавца под рукой","ak":"auto","subs":[{"t":"Свои бренды","x":"Четыре бренда компании.","h":"Описание каждого товара в одном месте"},{"t":"Другие марки","x":"От сторонних поставщиков.","h":"В той же базе"}]},{"id":"rs2","lane":"r_shop","order":1,"title":"Новый продавец","detail":"Новому продавцу нужно разобраться в косметике: брендов и товаров много.","owner":"Продавцы","crm":null,"crmNote":"","kind":"said","auto":"Помощник отвечает на вопросы продавца по товарам и проверяет, что тот запомнил","ak":"auto","subs":[{"t":"Изучить товары","x":"Что для чего, чем отличается.","h":"Вопрос помощнику вместо поиска по каталогам"},{"t":"Проверить знания","x":"Готов ли человек работать с покупателем.","h":"Короткие проверочные вопросы"}]},{"id":"rs4","lane":"r_shop","order":2,"title":"Пополнение магазина","detail":"Товар в магазины приходит со склада в Минске.","owner":"Продавцы","crm":null,"crmNote":"","kind":"hyp","auto":"Заявка на пополнение формируется сама по остаткам магазина","ak":"auto","subs":[{"t":"Что заканчивается","x":"По остаткам магазина.","h":"Список собирается из продаж"},{"t":"Заявка на склад","x":"Что привезти.","h":"Формируется автоматически"}]},{"id":"rs3","lane":"r_shop","order":3,"title":"Продажа покупателю","detail":"Продавец помогает выбрать и продаёт. Примерно половина покупателей предъявляет дисконтную карту.","owner":"Продавцы","crm":null,"crmNote":"","kind":"hyp","auto":"Продавец видит, что покупатель брал раньше, и может посоветовать точнее","ak":"help","subs":[{"t":"Подбор","x":"Что подойдёт покупателю.","h":"Подсказка по базе товаров"},{"t":"Карта","x":"Скидка по дисконтной карте.","h":"Покупка записывается в историю покупателя"}]},{"id":"rd1","lane":"r_disc","order":0,"title":"Дисконтная карта","detail":"Примерно у половины покупателей есть дисконтная карта. К ней привязан номер телефона и, если покупатель указал, день рождения.","owner":"","crm":null,"crmNote":"","kind":"said","auto":"Карта, покупки и рассылки покупателя в одном месте","ak":"auto","subs":[{"t":"Что известно о покупателе","x":"Телефон и день рождения.","h":"Плюс история покупок"},{"t":"Акции для владельцев карт","x":"Отдельные предложения.","h":"Уходят только тем, кому подходят"}]},{"id":"rd2","lane":"r_disc","order":1,"title":"Рассылки и поздравления","detail":"Покупателям с картой пишут в Viber: рассказывают об акциях, поздравляют с днём рождения и приглашают со скидкой.","owner":"","crm":null,"crmNote":"Рассылки идут через Viber.","kind":"said","auto":"Поздравление и приглашение уходят сами в нужный день","ak":"auto","subs":[{"t":"День рождения","x":"Поздравление и скидка.","h":"Отправляется автоматически"},{"t":"Акции","x":"Информация для владельцев карт.","h":"Отправляется по списку одной кнопкой"},{"t":"Про Viber","x":"Для массовых рассылок нужен статус партнёра Viber, получить его непросто.","h":"Telegram, WhatsApp и Instagram подключаются проще"}]},{"id":"rd3","lane":"r_disc","order":2,"title":"Напомнить, что скидка сгорит","detail":"Идея: если покупатель год не приходил, скидка аннулируется. За месяц до этого ему приходит напоминание.","owner":"","crm":false,"crmNote":"Пока это идея, так не делают. Возврат таких покупателей небольшой.","kind":"wish","auto":"Система сама находит такие карты и отправляет напоминание","ak":"auto","subs":[{"t":"Кого искать","x":"Тех, кто не был почти год.","h":"Список по дате последней покупки"},{"t":"Что написать","x":"«Скидка сгорит через месяц, заходите».","h":"Сообщение уходит само"}]},{"id":"ed1","lane":"e_dist","order":0,"title":"Найти дистрибьютора","detail":"На экспорт идёт только собственный бренд. Сейчас это Россия и Казахстан. Нужно находить компании в странах и городах, где партнёра ещё нет.","owner":"","crm":false,"crmNote":"Пробовали сделать ИИ-помощника для поиска, результат пока не устроил.","kind":"said","auto":"Помощник собирает список подходящих компаний по стране или городу","ak":"auto","subs":[{"t":"Где ещё нет партнёра","x":"Страны и города России.","h":"Карта: где есть дистрибьютор, где пусто"},{"t":"Кто может стать партнёром","x":"Компании, похожие на саму Милонду.","h":"Список с контактами и кратким описанием"}]},{"id":"ed2","lane":"e_dist","order":1,"title":"Первое письмо и предложение","detail":"Новой компании отправляют коммерческое предложение и начинают общение. От первого контакта до первого счёта проходит около полугода.","owner":"","crm":false,"crmNote":"","kind":"said","auto":"Черновик письма и предложения под конкретную компанию готовит помощник, человек отправляет","ak":"help","subs":[{"t":"Заинтересовать","x":"Первое письмо и предложение.","h":"Черновик под конкретную компанию"},{"t":"Не потерять за полгода","x":"Переговоры долгие.","h":"Напоминания, кому и когда написать снова"}]},{"id":"ed3","lane":"e_dist","order":2,"title":"Образцы и переговоры","detail":"Будущий партнёр пробует продукт и обсуждает условия. Это долгий этап.","owner":"","crm":null,"crmNote":"","kind":"hyp","auto":"Видно, на каком шаге каждый партнёр и что ему обещали","ak":"help","subs":[{"t":"Образцы","x":"Партнёр тестирует продукт.","h":"Кому и что отправили, записано"},{"t":"Условия","x":"Цены и объёмы.","h":"История переговоров в одном месте"}]},{"id":"ed4","lane":"e_dist","order":3,"title":"Заказ дистрибьютора","detail":"Дистрибьютор заказывает собственный бренд компании. Для экспорта каждый месяц готовят отдельные акции.","owner":"","crm":null,"crmNote":"","kind":"hyp","auto":"Заказ, счёт и отгрузка дистрибьютору в одной карточке","ak":"auto","subs":[{"t":"Заказ","x":"Что и сколько.","h":"Попадает в общий расчёт закупки"},{"t":"Отгрузка","x":"В Россию или Казахстан.","h":"Статус виден дистрибьютору"}]},{"id":"em1","lane":"e_mp","order":0,"title":"Wildberries и Ozon","detail":"На Wildberries и Ozon компания продаёт сама. На Яндекс Маркете продаёт российский дистрибьютор.","owner":"","crm":null,"crmNote":"","kind":"said","auto":"Ответы на отзывы покупателей готовятся сами, в одном стиле","ak":"auto","subs":[{"t":"Свои площадки","x":"Wildberries и Ozon.","h":"Отзывы и вопросы в одном окне"},{"t":"Отзывы","x":"Покупатели пишут отзывы и вопросы.","h":"Черновик ответа готов сразу"}]},{"id":"em2","lane":"e_mp","order":1,"title":"Отзывы и вопросы покупателей","detail":"Покупатели на маркетплейсах оставляют отзывы и задают вопросы. На них нужно отвечать.","owner":"","crm":null,"crmNote":"","kind":"hyp","auto":"Черновик ответа готов сразу, человек только подтверждает","ak":"auto","subs":[{"t":"Отзывы","x":"Хорошие и плохие.","h":"Ответ в одном стиле"},{"t":"Вопросы о товаре","x":"Как применять, кому подходит.","h":"Ответ по базе знаний технологов"}]},{"id":"em3","lane":"e_mp","order":2,"title":"Поставки на маркетплейс","detail":"Товар нужно вовремя довозить на склады маркетплейсов, чтобы он не заканчивался.","owner":"","crm":null,"crmNote":"","kind":"hyp","auto":"Подсказка, что и когда довезти, по продажам на площадке","ak":"auto","subs":[{"t":"Остатки на площадке","x":"Что заканчивается.","h":"Видны рядом с остатками склада"},{"t":"Поставка","x":"Собрать и отправить.","h":"Заявка на склад формируется сама"}]},{"id":"bc1","lane":"b_calc","order":0,"title":"Собрать цифры для заказа","detail":"Раз в месяц менеджер выгружает из 1С продажи и остатки склада и переносит их в таблицу Excel. Туда же вносит товар, который уже в пути.","owner":"Менеджер по закупкам","crm":false,"crmNote":"Цифры есть в 1С, но в Excel их переносят руками.","kind":"said","auto":"Продажи, остатки и товар в пути попадают в расчёт сами","ak":"auto","subs":[{"t":"Продажи","x":"Помесячно, по каждому товару.","h":"Берутся из 1С автоматически"},{"t":"Остатки на складе","x":"На сегодняшний день.","h":"Берутся из 1С автоматически"},{"t":"Товар в пути","x":"Что уже заказано и едет.","h":"Берётся из прошлых заказов поставщику"}]},{"id":"bc2","lane":"b_calc","order":1,"title":"Посчитать, сколько заказывать","detail":"Формулы в Excel считают средние продажи и показывают, сколько нужно к моменту прихода машины. От заказа до склада проходит около месяца.","owner":"Менеджер по закупкам","crm":false,"crmNote":"Считает таблица Excel, которую менеджер ведёт сам. Товаров очень много.","kind":"said","auto":"Тот же расчёт по вашим формулам, шаг за шагом, по всем товарам сразу","ak":"auto","subs":[{"t":"Средние продажи","x":"Сколько уходит в месяц.","h":"Считается по истории за несколько лет"},{"t":"Срок поставки","x":"Две недели поставщик собирает заказ, две недели едет машина.","h":"Учитывается в расчёте"},{"t":"Запас","x":"Чтобы хватило до следующей поставки.","h":"Нормы запаса задаются один раз"}]},{"id":"bc3","lane":"b_calc","order":2,"title":"Проверить каждую позицию глазами","detail":"Формула ошибается, и менеджер правит цифры вручную. Пример: товар продаётся по 1000 штук в месяц, но два месяца продано по 50, потому что его не было на складе. Формула решит, что нужно меньше.","owner":"Менеджер по закупкам","crm":false,"crmNote":"Менеджер просматривает и правит каждую позицию сам. Это самая долгая часть работы.","kind":"said","auto":"Система сама помечает месяцы, когда товара не было, и округляет до целых коробок. Человек проверяет только спорное","ak":"help","subs":[{"t":"Месяцы без товара","x":"Продаж мало не потому, что не берут, а потому, что нечего было продавать.","h":"Такие месяцы не попадают в среднее"},{"t":"Целые коробки","x":"Поставщик отпускает коробками, а формула выдаёт, например, 23 штуки.","h":"Цифра сама округляется до целой коробки"},{"t":"Спорные позиции","x":"Где цифра выглядит странно.","h":"Подсвечены, остальное менеджер не трогает"}]},{"id":"bs1","lane":"b_sup","order":0,"title":"Отправить заказ поставщику","detail":"Собственный бренд заказывают на заводе в Италии каждый месяц. Три бренда на дистрибуции (два немецких и один итальянский) заказывают реже.","owner":"Менеджер по закупкам","crm":null,"crmNote":"","kind":"said","auto":"Заказ для поставщика формируется из готового расчёта","ak":"auto","subs":[{"t":"Свой бренд","x":"Каждый месяц.","h":"Заказ из расчёта"},{"t":"Бренды на дистрибуции","x":"Реже, чем свой бренд.","h":"Заказ из расчёта"}]},{"id":"bs2","lane":"b_sup","order":1,"title":"Сверить ответ поставщика","detail":"Поставщик присылает подтверждение и счёт. Менеджер сверяет, правильные ли цены и количество.","owner":"Менеджер по закупкам","crm":false,"crmNote":"Сверяют глазами, строку за строкой.","kind":"said","auto":"Заказ и счёт сравниваются сами, расхождения подсвечены","ak":"auto","subs":[{"t":"Цены","x":"Те ли, что в договорённостях.","h":"Сравнение построчно"},{"t":"Количество","x":"Столько ли, сколько заказывали.","h":"Сравнение построчно"}]},{"id":"bs3","lane":"b_sup","order":2,"title":"У поставщика чего-то нет","detail":"Тогда заказ меняют на ходу. Пример: нет оксиданта 6%, значит, нужно взять больше 3% и 9%, клиенты их смешают.","owner":"Менеджер по закупкам","crm":false,"crmNote":"Решает менеджер, по опыту.","kind":"said","auto":"Система подсказывает замену по правилам, которые менеджер один раз описал","ak":"help","subs":[{"t":"Чего нет","x":"Позиции, которые поставщик не привезёт.","h":"Видны сразу после сверки"},{"t":"Чем заменить","x":"Нужно знать продукт.","h":"Подсказка, решение за менеджером"}]},{"id":"bs4","lane":"b_sup","order":3,"title":"Оплата поставщику","detail":"Счёт поставщика нужно оплатить, чтобы заказ ушёл в работу.","owner":"Менеджер по закупкам","crm":null,"crmNote":"","kind":"hyp","auto":"Счета поставщиков и сроки оплаты в одном списке","ak":"auto","subs":[{"t":"Счёт","x":"После сверки.","h":"Передаётся на оплату автоматически"},{"t":"Срок","x":"Чтобы не задержать поставку.","h":"Напоминание о сроке"}]},{"id":"li1","lane":"l_in","order":0,"title":"Доставка на склад в Минске","detail":"Товар из Италии и Германии везут сторонние перевозчики. Склад один, в Минске.","owner":"Перевозчики","crm":null,"crmNote":"","kind":"said","auto":"Отдел продаж видит, что и когда появится на складе","ak":"auto","subs":[{"t":"Перевозчики","x":"Сторонние компании.","h":"Дата прихода в одном месте"},{"t":"Приход на склад","x":"Товар становится доступен для заказов.","h":"Представители узнают сразу"}]},{"id":"li2","lane":"l_in","order":1,"title":"Приёмка на складе","detail":"Склад принимает товар и сверяет его с заказом. После этого товар появляется в остатках.","owner":"Перевозчики","crm":null,"crmNote":"","kind":"hyp","auto":"Расхождения с заказом видны сразу, остатки обновляются","ak":"auto","subs":[{"t":"Сверка","x":"Что заказали и что приехало.","h":"Сравнение с заказом построчно"},{"t":"Остатки","x":"Товар доступен для продажи.","h":"Представители узнают сразу"}]},{"id":"lo0","lane":"l_out","order":0,"title":"Сборка заказов на складе","detail":"Склад собирает заказы клиентов к рейсу по отгрузочному листу.","owner":"Водители","crm":null,"crmNote":"","kind":"hyp","auto":"Лист сборки приходит на склад сам, собранный заказ отмечается","ak":"auto","subs":[{"t":"Что собрать","x":"Заказы клиентов этого рейса.","h":"Лист сборки из заказов в 1С"},{"t":"Собрано","x":"Заказ готов к погрузке.","h":"Отметка видна представителю"}]},{"id":"lo1","lane":"l_out","order":1,"title":"Рейс в регион","detail":"По Беларуси развозят сами: в штате свой водитель, остальных нанимают. В каждый регион машина едет два раза в месяц.","owner":"Водители","crm":null,"crmNote":"","kind":"said","auto":"График рейсов виден представителям и подставляется в сообщения клиентам","ak":"auto","subs":[{"t":"Водители","x":"Свой и наёмные.","h":"Рейсы и водители в одном графике"},{"t":"График","x":"Два раза в месяц в каждый регион.","h":"Дата известна заранее всем"}]},{"id":"lo2","lane":"l_out","order":2,"title":"Маршрут по точкам","detail":"Водитель смотрит отгрузочный лист и сам решает, в каком порядке объезжать города и точки. Опытные водители знают дорогу.","owner":"Водители","crm":false,"crmNote":"Маршрут строит водитель.","kind":"said","auto":"Порядок точек можно подсказать по адресам из отгрузочного листа","ak":"help","subs":[{"t":"Отгрузочный лист","x":"Города и адреса этого рейса.","h":"Приходит водителю в телефон"},{"t":"Порядок объезда","x":"По пути следования.","h":"Подсказка маршрута, решает водитель"}]},{"id":"pn1","lane":"p_new","order":0,"title":"Решить, какой продукт нужен","detail":"Сначала компания сама понимает, какого продукта не хватает и каким он должен быть.","owner":"Технологи · дизайнер","crm":false,"crmNote":"Решают внутри компании.","kind":"said","auto":"Сводка в помощь: о чём спрашивают клиенты и чего нет в линейке","ak":"help","subs":[{"t":"Чего не хватает","x":"Идея продукта.","h":"Вопросы клиентов и запросы представителей собраны вместе"},{"t":"Каким он должен быть","x":"Требования к продукту.","h":"Записаны в карточке продукта"}]},{"id":"pn2","lane":"p_new","order":1,"title":"Запросить образцы на заводе","detail":"Собственный бренд по контракту делает завод в Италии. Это сторонняя компания, она производит и для других. Завод присылает варианты: разные формулы, разные отдушки.","owner":"Технологи · дизайнер","crm":false,"crmNote":"","kind":"said","auto":"Все варианты образцов записаны в одной карточке продукта","ak":"help","subs":[{"t":"Запрос","x":"Что нужно получить.","h":"Из карточки продукта"},{"t":"Варианты","x":"Несколько образцов одного продукта.","h":"Каждый вариант отмечен отдельно"}]},{"id":"pn3","lane":"p_new","order":2,"title":"Протестировать образцы","detail":"Штатные технологи-парикмахеры пробуют образцы в работе. Подходящий образец одобряют.","owner":"Технологи · дизайнер","crm":false,"crmNote":"Тестируют технологи.","kind":"said","auto":"Результаты тестов записаны рядом с каждым образцом","ak":"help","subs":[{"t":"Тест","x":"Технолог работает с образцом.","h":"Заметки и фото в карточке продукта"},{"t":"Одобрение","x":"Выбирают один вариант.","h":"Решение видно всем, кто работает над продуктом"}]},{"id":"pn4","lane":"p_new","order":3,"title":"Этикетка и упаковка","detail":"Дизайнер завода присылает свой вариант этикетки. Дальше его дорабатывают вместе со своим дизайнером, потом делают упаковку.","owner":"Технологи · дизайнер","crm":false,"crmNote":"Работают два дизайнера: заводской и свой.","kind":"said","auto":"Варианты оформления быстро собираются в нейросети, дизайнер выбирает и доводит","ak":"help","subs":[{"t":"Этикетка","x":"Вариант от дизайнера завода.","h":"Версии и правки в одном месте"},{"t":"Упаковка","x":"Коробки и наборы.","h":"Быстрые варианты для выбора"}]},{"id":"pn5","lane":"p_new","order":4,"title":"Запуск новинки в продажу","detail":"Готовый продукт приходит на склад. О нём нужно рассказать представителям, магазинам и клиентам.","owner":"Технологи · дизайнер","crm":null,"crmNote":"","kind":"hyp","auto":"Описание и картинки новинки расходятся по всем каналам сразу","ak":"auto","subs":[{"t":"Рассказать своим","x":"Представителям и продавцам.","h":"Карточка новинки в базе товаров"},{"t":"Рассказать клиентам","x":"Рассылка и соцсети.","h":"Одна новинка, все каналы"}]},{"id":"pt1","lane":"p_tech","order":0,"title":"Обучение парикмахеров","detail":"Технологи учат парикмахеров работать на брендах компании.","owner":"Технологи-парикмахеры","crm":false,"crmNote":"Обучают технологи лично.","kind":"said","auto":"Материалы обучения собраны в одну базу знаний по брендам","ak":"help","subs":[{"t":"Чему учат","x":"Работа с краской и уходом брендов.","h":"Материалы в одном месте"},{"t":"Кого учат","x":"Парикмахеров, которые работают на брендах компании.","h":"Кто и какое обучение прошёл, видно в карточке салона"}]},{"id":"pt2","lane":"p_tech","order":1,"title":"Вопросы по окрашиванию","detail":"Парикмахеры пишут с рабочими вопросами. Пример: у клиента натуральная база 7, хочет стать 9, какой тон краски взять. Из России и Казахстана вопросы приходят, когда в Минске уже ночь.","owner":"Технологи-парикмахеры","crm":false,"crmNote":"Отвечают технологи лично. Пробовали сделать ИИ-помощника, но он отвечал не так, как нужно.","kind":"said","auto":"Чат-помощник отвечает круглосуточно по базе знаний брендов, а сложные случаи передаёт технологу","ak":"auto","subs":[{"t":"База знаний","x":"Всё о брендах: краски, тона, правила смешивания. Её собирают и проверяют вместе с технологами.","h":"Без проверенной базы помощник отвечает неточно"},{"t":"Ответ в чате","x":"Мастер пишет вопрос в Telegram.","h":"Помощник отвечает сразу, в любое время"},{"t":"Сложный случай","x":"Вопрос, в котором помощник не уверен.","h":"Передаётся технологу вместе с перепиской"}]},{"id":"pr1","lane":"pr_sew","order":0,"title":"Пошив одноразовых изделий","detail":"Компания сама шьёт одноразовые изделия для салонов красоты: полотенца, воротнички, халаты. Это около 20% оптовых продаж.","owner":"","crm":null,"crmNote":"","kind":"said","auto":"Сколько шить, видно из заказов салонов и выигранных тендеров","ak":"help","subs":[{"t":"Что шьём","x":"Полотенца, воротнички, халаты.","h":"Потребность считается из заказов"},{"t":"Кому продаём","x":"Салонам, санаториям и медучреждениям.","h":"Заказы из двух каналов в одном плане"}]},{"id":"pr2","lane":"pr_sew","order":1,"title":"Медицинская регистрация","detail":"Изделия зарегистрированы как медицинские. Это позволяет продавать их в санатории и медучреждения.","owner":"","crm":null,"crmNote":"","kind":"hyp","auto":"Сроки действия регистраций и документов под контролем","ak":"help","subs":[{"t":"Регистрация","x":"Есть на изделия.","h":"Документы в одном месте"},{"t":"Сроки","x":"Документы нужно обновлять.","h":"Напоминание заранее"}]},{"id":"g1","lane":"g_ctrl","order":0,"title":"Видеть продажи и историю клиента","detail":"Руководству нужно быстро смотреть историю любого клиента и продажи в целом. База большая, данные минимум за пять лет.","owner":"Директор","crm":true,"crmNote":"Данные есть в 1С, но смотреть их сверху неудобно.","kind":"wish","auto":"Одна страница для руководителя: продажи, клиенты, представители, остатки","ak":"auto","subs":[{"t":"История клиента","x":"Что и когда покупал.","h":"Открывается одним нажатием"},{"t":"Картина целиком","x":"Опт, розница, экспорт.","h":"Сводка обновляется сама"}]},{"id":"g2","lane":"g_ctrl","order":1,"title":"Данные остаются внутри компании","detail":"Обязательное условие: данные о клиентах и продажах не должны уходить наружу.","owner":"Директор","crm":null,"crmNote":"","kind":"wish","auto":"Система работает на серверах в Беларуси, имена и телефоны скрываются перед отправкой в нейросеть","ak":"help","subs":[{"t":"Где хранятся данные","x":"На серверах компании или арендованных в Беларуси.","h":"За границу не передаются"},{"t":"Личные данные","x":"Имена и телефоны клиентов.","h":"Заменяются на шифр перед обработкой"}]}],"edges":[{"f":"ob1","t":"ob2","l":""},{"f":"ob2","t":"ob3","l":""},{"f":"ob3","t":"ob4","l":""},{"f":"oo1","t":"oo2","l":""},{"f":"oo2","t":"oo3","l":""},{"f":"oo3","t":"oo4","l":""},{"f":"oo4","t":"oo5","l":""},{"f":"oo5","t":"oo7","l":""},{"f":"oo7","t":"oo6","l":""},{"f":"oo6","t":"oo8","l":""},{"f":"oo8","t":"oo9","l":""},{"f":"on1","t":"on2","l":""},{"f":"on2","t":"on3","l":""},{"f":"og1","t":"og2","l":""},{"f":"og2","t":"og3","l":""},{"f":"og3","t":"og4","l":""},{"f":"mp1","t":"mp2","l":""},{"f":"mp2","t":"mp3","l":""},{"f":"mp3","t":"mp5","l":""},{"f":"mc1","t":"mc2","l":""},{"f":"mc2","t":"mc3","l":""},{"f":"mc3","t":"mc4","l":""},{"f":"rs1","t":"rs2","l":""},{"f":"rs2","t":"rs4","l":""},{"f":"rs4","t":"rs3","l":""},{"f":"rd1","t":"rd2","l":""},{"f":"rd2","t":"rd3","l":""},{"f":"ed1","t":"ed2","l":""},{"f":"ed2","t":"ed3","l":""},{"f":"ed3","t":"ed4","l":""},{"f":"em1","t":"em2","l":""},{"f":"em2","t":"em3","l":""},{"f":"bc1","t":"bc2","l":""},{"f":"bc2","t":"bc3","l":""},{"f":"bs1","t":"bs2","l":""},{"f":"bs2","t":"bs3","l":""},{"f":"bs3","t":"bs4","l":""},{"f":"li1","t":"li2","l":""},{"f":"lo0","t":"lo1","l":""},{"f":"lo1","t":"lo2","l":""},{"f":"pn1","t":"pn2","l":""},{"f":"pn2","t":"pn3","l":""},{"f":"pn3","t":"pn4","l":""},{"f":"pn4","t":"pn5","l":""},{"f":"pt1","t":"pt2","l":""},{"f":"pr1","t":"pr2","l":""},{"f":"g1","t":"g2","l":""},{"f":"ob1","t":"oo1","l":"постоянные клиенты"},{"f":"ob1","t":"on1","l":"кто ещё не клиент"},{"f":"on1","t":"oo2","l":"первый заказ"},{"f":"on2","t":"oo2","l":"первый заказ"},{"f":"mc1","t":"on2","l":"заявки из соцсетей"},{"f":"mp2","t":"oo4","l":"акции для опта"},{"f":"mp3","t":"oo4","l":"картинки"},{"f":"mp2","t":"rd2","l":"акции для розницы"},{"f":"mp2","t":"ed2","l":"акции для экспорта"},{"f":"pn4","t":"mp3","l":"новинка"},{"f":"pt2","t":"mc2","l":"о чём спрашивают"},{"f":"oo2","t":"bc1","l":"продажи"},{"f":"oo5","t":"lo1","l":"кто в рейсе"},{"f":"lo1","t":"oo1","l":"дата машины"},{"f":"bc3","t":"bs1","l":"готовый расчёт"},{"f":"bs2","t":"li1","l":"заказ подтверждён"},{"f":"bs3","t":"oo3","l":"чего не будет"},{"f":"li1","t":"bc1","l":"остатки"},{"f":"li1","t":"oo3","l":"что появилось на складе"},{"f":"on3","t":"oo1","l":"стал клиентом"},{"f":"oo5","t":"lo0","l":"что собрать"},{"f":"lo1","t":"oo7","l":"привезли"},{"f":"oo9","t":"on1","l":"вернуть клиента"},{"f":"ob4","t":"mc4","l":"крупные клиенты"},{"f":"pr1","t":"og4","l":"изделия"},{"f":"pr1","t":"oo2","l":"изделия для салонов"},{"f":"mp5","t":"mp1","l":"выводы"},{"f":"mc3","t":"on2","l":"мастер"},{"f":"mc3","t":"pt2","l":"вопрос по окрашиванию"},{"f":"li2","t":"rs4","l":"товар на складе"},{"f":"rd1","t":"rs3","l":"карта покупателя"},{"f":"ed4","t":"bc1","l":"заказ на экспорт"},{"f":"pt2","t":"em2","l":"ответы о товаре"},{"f":"li2","t":"em3","l":"товар на складе"},{"f":"bs2","t":"bs4","l":"счёт сверен"},{"f":"bs4","t":"li1","l":"заказ оплачен"},{"f":"pn5","t":"oo4","l":"новинка"},{"f":"oo2","t":"g1","l":"продажи"},{"f":"g1","t":"ob2","l":"план"},{"f":"g1","t":"bc2","l":"история продаж"}],"paths":[{"id":"salon","name":"Салон или магазин","who":"Оптовый клиент: салон красоты или торговая точка. Это основа продаж, постоянные клиенты дают около 80%.","phases":[{"at":"start","n":"Знакомство","s":"шаги 1–3"},{"at":"remind","n":"Заказ и доставка","s":"шаги 4–12"},{"at":"next","n":"Постоянный клиент","s":"шаги 13–14"}],"main":[{"id":"start","ref":"ob1","t":"Салон есть в базе, но ещё не покупает","x":"В базе все известные салоны и точки. Сейчас покупают 28% из них."},{"id":"visit","ref":"on1","t":"Представитель приходит знакомиться","x":"Между рейсами он обходит салоны, которые ещё не клиенты, и рассказывает о брендах."},{"id":"first","ref":"on3","t":"Первый заказ","x":"Салон пробует продукцию. Его заносят в базу и закрепляют за представителем."},{"id":"remind","ref":"oo1","t":"Перед машиной представитель связывается с клиентом","x":"Машина едет в регион два раза в месяц. За несколько дней представитель приходит или пишет в мессенджер."},{"id":"promo","ref":"oo4","t":"Предлагает акции месяца","x":"Картинки с акциями и новинками он отправляет каждому клиенту сам."},{"id":"order","ref":"oo2","t":"Принимает заказ и вносит в 1С","x":"Заказ набирается с планшета. Если нужен счёт, клиенту отправляют счёт."},{"id":"stockq","ref":"oo3","t":"Весь товар есть на складе?","x":"Бывает, что нужной позиции нет.","fork":1,"opts":[{"l":"Да, всё есть","go":"list","kind":"next"},{"l":"Чего-то нет","go":"subst","kind":"branch"}]},{"id":"list","ref":"oo5","t":"Отгрузочный лист","x":"Список клиентов этого рейса: адрес, телефон, форма оплаты."},{"id":"pick","ref":"lo0","t":"Склад собирает заказы","x":"Заказы клиентов собирают к рейсу."},{"id":"trip","ref":"lo1","t":"Машина едет в регион","x":"Свой водитель или наёмный. Маршрут по точкам водитель строит сам."},{"id":"got","ref":"oo7","t":"Клиент получил заказ","x":"Водитель привозит товар в салон."},{"id":"pay","ref":"oo6","t":"Оплата","x":"Клиент платит так, как записано в отгрузочном листе."},{"id":"next","ref":"oo8","t":"Клиент заказывает снова?","x":"У каждого свой ритм: от двух раз в месяц до раза в квартал.","fork":1,"opts":[{"l":"Да, в свой срок","go":"teach","kind":"next"},{"l":"Молчит больше квартала","go":"lost","kind":"branch"}]},{"id":"teach","ref":"pt1","t":"Технологи обучают мастеров","x":"Мастера учатся работать на брендах компании. Салон, который красит нашей краской, заказывает чаще всех."}],"branches":[{"id":"home","ref":"on2","br":"visit","cond":"мастер работает на дому","t":"Мастера находят через соцсети","x":"Представитель по квартирам не пойдёт. Таких мастеров можно найти только в соцсетях.","ret":{"to":"first","l":"первый заказ"}},{"id":"mk","ref":"mp2","br":"promo","cond":"откуда акции","t":"Маркетинг готовит акции на месяц","x":"Отдельно для опта, розницы и экспорта. Дизайнер оформляет картинки.","ret":null},{"id":"subst","ref":"oo3","br":"stockq","cond":"чего-то нет","t":"Предупредить и предложить замену","x":"Представитель обязан сказать клиенту и подобрать похожую позицию.","ret":{"to":"order","l":"поправить заказ"}},{"id":"buy","ref":"bc2","br":"list","cond":"чтобы товар был на складе","t":"Закупка считает заказ поставщикам","x":"Раз в месяц менеджер считает в Excel, сколько заказать. От заказа до склада проходит около месяца.","ret":null},{"id":"lost","ref":"oo9","br":"next","cond":"молчит больше квартала","t":"Клиент выпал из постоянных","x":"Нужно понять причину и попробовать вернуть.","ret":{"to":"visit","l":"вернуть клиента"}},{"id":"ask","ref":"pt2","br":"teach","cond":"у мастера вопрос","t":"Вопросы по окрашиванию","x":"Мастер пишет технологу. Из России и Казахстана вопросы приходят ночью.","ret":null}],"conn":{"stockq":"да","next":"да"},"loop":["teach","remind","следующая машина"],"end":"Круг замыкается: следующая машина → <b>к шагу 4<\/b>"},{"id":"home","name":"Мастер на дому","who":"Самозанятый парикмахер, который принимает клиентов дома. Таких становится всё больше, и представитель к ним не придёт.","phases":[{"at":"h1","n":"Как мастера находят","s":"шаги 1–3"},{"at":"h4","n":"Дальше как у салона","s":"шаги 4–5"}],"main":[{"id":"h1","ref":"mc1","t":"Мастер видит бренд в соцсетях","x":"Найти мастеров, которые работают дома, можно только через соцсети."},{"id":"h2","ref":"mc3","t":"Пишет компании","x":"Сообщение нужно быстро разобрать и передать нужному человеку."},{"id":"h3","ref":"on2","t":"Заявку получает представитель региона","x":"Он знакомится с мастером и рассказывает о брендах."},{"id":"h4","ref":"on3","t":"Первый заказ","x":"Мастера заносят в базу и закрепляют за представителем."},{"id":"h5","ref":"oo8","t":"Заказывает в своём ритме","x":"Дальше мастер идёт тем же кругом, что и салон: напоминание, заказ, машина, оплата."}],"branches":[{"id":"h2a","ref":"pt2","br":"h2","cond":"вопрос по окрашиванию","t":"Вопрос уходит технологу","x":"Технолог отвечает лично.","ret":null},{"id":"h5a","ref":"pt1","br":"h5","cond":"мастер хочет учиться","t":"Технологи обучают мастера","x":"Мастер, который красит краской компании, заказывает чаще.","ret":null}],"conn":{},"loop":["h5","h5","следующий заказ"],"end":"Дальше мастер заказывает по кругу, как салон"},{"id":"shop","name":"Покупатель в магазине","who":"Обычный человек, который покупает в одном из 9 магазинов компании. Розница даёт около 38% оборота.","phases":[{"at":"s1","n":"Покупка","s":"шаги 1–3"},{"at":"s4","n":"Возвращение","s":"шаги 4–5"}],"main":[{"id":"s1","ref":"rs1","t":"Покупатель приходит в магазин","x":"В магазинах свои четыре бренда и марки других поставщиков."},{"id":"s2","ref":"rs3","t":"Продавец помогает выбрать","x":"Нужно хорошо знать товары: брендов и позиций много."},{"id":"s3","ref":"rd1","t":"Есть дисконтная карта?","x":"Карта есть примерно у половины покупателей.","fork":1,"opts":[{"l":"Да, есть","go":"s4","kind":"next"},{"l":"Нет","go":"s3a","kind":"branch"}]},{"id":"s4","ref":"rd2","t":"Получает сообщения в Viber","x":"Акции для владельцев карт, поздравление с днём рождения и приглашение со скидкой."},{"id":"s5","ref":"rd3","t":"Приходит снова?","x":"Задача магазина в том, чтобы покупатель вернулся.","fork":1,"opts":[{"l":"Да","go":"s2","kind":"jump","hint":"к шагу 2"},{"l":"Год не приходил","go":"s5a","kind":"branch"}]}],"branches":[{"id":"s2a","ref":"rs2","br":"s2","cond":"продавец новичок","t":"Новый продавец учит товары","x":"Ему нужно быстро разобраться в косметике.","ret":null},{"id":"s3a","ref":"rd1","br":"s3","cond":"карты нет","t":"Оформляют карту","x":"Записывают телефон и день рождения.","ret":{"to":"s4","l":"карта оформлена"}},{"id":"s4a","ref":"mp2","br":"s4","cond":"откуда акции","t":"Маркетинг готовит акции для розницы","x":"Каждый месяц, отдельно от опта и экспорта.","ret":null},{"id":"s5a","ref":"rd3","br":"s5","cond":"год не приходил","t":"Напомнить, что скидка сгорит","x":"Идея: за месяц до сгорания скидки отправить напоминание.","ret":{"to":"s2","l":"вернулся"}}],"conn":{"s3":"да"},"loop":["s5","s2","следующая покупка"],"end":"Покупатель возвращается → <b>к шагу 2<\/b>"},{"id":"mp","name":"Покупатель на маркетплейсе","who":"Человек, который покупает на Wildberries или Ozon. На Яндекс Маркете продаёт российский дистрибьютор.","phases":[{"at":"m1","n":"Покупка на площадке","s":"шаги 1–4"}],"main":[{"id":"m1","ref":"em1","t":"Находит товар на Wildberries или Ozon","x":"На этих площадках компания продаёт сама."},{"id":"m2","ref":"em2","t":"Задаёт вопрос о товаре","x":"Как применять, кому подходит. Ответить нужно быстро."},{"id":"m3","ref":"em3","t":"Заказывает, площадка доставляет","x":"Товар должен вовремя оказаться на складе маркетплейса."},{"id":"m4","ref":"em2","t":"Оставляет отзыв","x":"На отзывы нужно отвечать, и на хорошие, и на плохие."}],"branches":[{"id":"m2a","ref":"pt2","br":"m2","cond":"сложный вопрос","t":"Ответ знают технологи","x":"Знания о брендах есть у технологов компании.","ret":null},{"id":"m3a","ref":"li2","br":"m3","cond":"чтобы товар не закончился","t":"Товар берут со склада в Минске","x":"Поставку на площадку собирают из остатков склада.","ret":null}],"conn":{},"loop":["m4","m1","следующая покупка"],"end":"Покупатель возвращается за тем же товаром → <b>к шагу 1<\/b>"},{"id":"exp","name":"Дистрибьютор за рубежом","who":"Компания в России или Казахстане, которая продаёт собственный бренд Милонды в своей стране.","phases":[{"at":"x1","n":"Поиск и переговоры","s":"шаги 1–3"},{"at":"x4","n":"Работа с партнёром","s":"шаги 4–6"}],"main":[{"id":"x1","ref":"ed1","t":"Милонда находит возможного партнёра","x":"В стране или городе, где дистрибьютора ещё нет."},{"id":"x2","ref":"ed2","t":"Первое письмо и предложение","x":"Нужно заинтересовать и начать разговор."},{"id":"x3","ref":"ed3","t":"Образцы и переговоры","x":"От первого контакта до первого счёта проходит около полугода."},{"id":"x4","ref":"ed4","t":"Дистрибьютор делает заказ","x":"На экспорт идёт только собственный бренд."},{"id":"x5","ref":"mp2","t":"Каждый месяц получает акции","x":"Для экспорта маркетинг готовит отдельные предложения."},{"id":"x6","ref":"pt2","t":"Мастера задают вопросы технологам","x":"Из-за разницы во времени вопросы приходят, когда в Минске ночь."}],"branches":[{"id":"x4a","ref":"bc2","br":"x4","cond":"чтобы товар приехал из Италии","t":"Заказ учитывают в закупке","x":"Раз в месяц менеджер считает, сколько заказать на заводе.","ret":null}],"conn":{},"loop":["x6","x4","следующий заказ"],"end":"Следующий заказ → <b>к шагу 4<\/b>"},{"id":"gov","name":"Санаторий или медучреждение","who":"Покупают одноразовые изделия собственного производства: полотенца, воротнички, халаты. В основном через госзакупки.","phases":[{"at":"g_1","n":"Тендер","s":"шаги 1–4"},{"at":"g_5","n":"Поставка","s":"шаги 5–6"}],"main":[{"id":"g_1","ref":"og1","t":"Заказчик объявляет закупку","x":"Тендер появляется на площадке госзакупок."},{"id":"g_2","ref":"og2","t":"Милонда выбирает цену","x":"Главный критерий — цена. Важно знать, по какой цене выигрывали раньше."},{"id":"g_3","ref":"og3","t":"Подаёт заявку","x":"Документы и заявка на площадке."},{"id":"g_4","ref":"og2","t":"Тендер выигран?","x":"Побеждает тот, кто дал цену ниже.","fork":1,"opts":[{"l":"Да","go":"g_5","kind":"next"},{"l":"Нет","go":"g_4a","kind":"branch"}]},{"id":"g_5","ref":"pr1","t":"Изделия шьют на своём производстве","x":"Полотенца, воротнички, халаты."},{"id":"g_6","ref":"og4","t":"Поставка заказчику","x":"В срок по договору."}],"branches":[{"id":"g_4a","ref":"og2","br":"g_4","cond":"не выиграли","t":"Записать, кто выиграл и по какой цене","x":"Пригодится, чтобы точнее назначить цену в следующий раз.","ret":{"to":"g_2","l":"следующий тендер"}},{"id":"g_5a","ref":"pr2","br":"g_5","cond":"почему можно продавать медучреждениям","t":"Медицинская регистрация","x":"Изделия зарегистрированы как медицинские.","ret":null}],"conn":{"g_4":"да"},"loop":["g_6","g_1","следующий тендер"],"end":"Следующий тендер → <b>к шагу 1<\/b>"}]}</script>
+<script id="cg-gpt" type="text/plain">Ты консультант по автоматизации бизнеса. Ниже карта процессов нашей компании. Мы хотим понять, что и как можно автоматизировать, в том числе с помощью нейросетей.
+
+Сделай по карте:
+1. Выбери 5 процессов, с которых выгоднее всего начать. Для каждого объясни, почему именно он: сколько ручной работы уйдёт и что это даст.
+2. Для каждого из этих 5 процессов опиши по шагам, как его автоматизировать: какие данные нужны, откуда их взять, какие программы или сервисы понадобятся, кто из сотрудников должен участвовать.
+3. Составь план на 3 месяца по неделям.
+4. Назови процессы, которые автоматизировать не стоит, и объясни почему.
+5. Перечисли риски и вопросы, которые нужно уточнить до начала работ.
+
+Пиши простыми словами, без профессиональных терминов. Учти, что учёт ведётся в 1С, а данные о клиентах не должны уходить за пределы компании.
+
+# Карта процессов компании «Милонда»
+
+Компания из Минска продаёт профессиональную косметику для волос: один собственный бренд (делает завод в Италии по контракту) и три бренда на дистрибуции. Продаёт оптом салонам и магазинам через торговых представителей, в 9 своих магазинах, на экспорт в Россию и Казахстан, на Wildberries и Ozon. Ещё шьёт одноразовые изделия для салонов и санаториев. Учёт ведётся в 1С.
+
+## Сценарии клиентов
+
+### Сценарий: Салон или магазин
+Оптовый клиент: салон красоты или торговая точка. Это основа продаж, постоянные клиенты дают около 80%.
+
+1. Салон есть в базе, но ещё не покупает. В базе все известные салоны и точки. Сейчас покупают 28% из них.
+2. Представитель приходит знакомиться. Между рейсами он обходит салоны, которые ещё не клиенты, и рассказывает о брендах.
+   - ветка (мастер работает на дому): Мастера находят через соцсети. Представитель по квартирам не пойдёт. Таких мастеров можно найти только в соцсетях.
+3. Первый заказ. Салон пробует продукцию. Его заносят в базу и закрепляют за представителем.
+4. Перед машиной представитель связывается с клиентом. Машина едет в регион два раза в месяц. За несколько дней представитель приходит или пишет в мессенджер.
+5. Предлагает акции месяца. Картинки с акциями и новинками он отправляет каждому клиенту сам.
+   - ветка (откуда акции): Маркетинг готовит акции на месяц. Отдельно для опта, розницы и экспорта. Дизайнер оформляет картинки.
+6. Принимает заказ и вносит в 1С. Заказ набирается с планшета. Если нужен счёт, клиенту отправляют счёт.
+7. Весь товар есть на складе?. Бывает, что нужной позиции нет.
+   - вариант: Да, всё есть
+   - вариант: Чего-то нет
+   - ветка (чего-то нет): Предупредить и предложить замену. Представитель обязан сказать клиенту и подобрать похожую позицию.
+8. Отгрузочный лист. Список клиентов этого рейса: адрес, телефон, форма оплаты.
+   - ветка (чтобы товар был на складе): Закупка считает заказ поставщикам. Раз в месяц менеджер считает в Excel, сколько заказать. От заказа до склада проходит около месяца.
+9. Склад собирает заказы. Заказы клиентов собирают к рейсу.
+10. Машина едет в регион. Свой водитель или наёмный. Маршрут по точкам водитель строит сам.
+11. Клиент получил заказ. Водитель привозит товар в салон.
+12. Оплата. Клиент платит так, как записано в отгрузочном листе.
+13. Клиент заказывает снова?. У каждого свой ритм: от двух раз в месяц до раза в квартал.
+   - вариант: Да, в свой срок
+   - вариант: Молчит больше квартала
+   - ветка (молчит больше квартала): Клиент выпал из постоянных. Нужно понять причину и попробовать вернуть.
+14. Технологи обучают мастеров. Мастера учатся работать на брендах компании. Салон, который красит нашей краской, заказывает чаще всех.
+   - ветка (у мастера вопрос): Вопросы по окрашиванию. Мастер пишет технологу. Из России и Казахстана вопросы приходят ночью.
+Круг замыкается: следующая машина → к шагу 4.
+
+### Сценарий: Мастер на дому
+Самозанятый парикмахер, который принимает клиентов дома. Таких становится всё больше, и представитель к ним не придёт.
+
+1. Мастер видит бренд в соцсетях. Найти мастеров, которые работают дома, можно только через соцсети.
+2. Пишет компании. Сообщение нужно быстро разобрать и передать нужному человеку.
+   - ветка (вопрос по окрашиванию): Вопрос уходит технологу. Технолог отвечает лично.
+3. Заявку получает представитель региона. Он знакомится с мастером и рассказывает о брендах.
+4. Первый заказ. Мастера заносят в базу и закрепляют за представителем.
+5. Заказывает в своём ритме. Дальше мастер идёт тем же кругом, что и салон: напоминание, заказ, машина, оплата.
+   - ветка (мастер хочет учиться): Технологи обучают мастера. Мастер, который красит краской компании, заказывает чаще.
+Дальше мастер заказывает по кругу, как салон.
+
+### Сценарий: Покупатель в магазине
+Обычный человек, который покупает в одном из 9 магазинов компании. Розница даёт около 38% оборота.
+
+1. Покупатель приходит в магазин. В магазинах свои четыре бренда и марки других поставщиков.
+2. Продавец помогает выбрать. Нужно хорошо знать товары: брендов и позиций много.
+   - ветка (продавец новичок): Новый продавец учит товары. Ему нужно быстро разобраться в косметике.
+3. Есть дисконтная карта?. Карта есть примерно у половины покупателей.
+   - вариант: Да, есть
+   - вариант: Нет
+   - ветка (карты нет): Оформляют карту. Записывают телефон и день рождения.
+4. Получает сообщения в Viber. Акции для владельцев карт, поздравление с днём рождения и приглашение со скидкой.
+   - ветка (откуда акции): Маркетинг готовит акции для розницы. Каждый месяц, отдельно от опта и экспорта.
+5. Приходит снова?. Задача магазина в том, чтобы покупатель вернулся.
+   - вариант: Да
+   - вариант: Год не приходил
+   - ветка (год не приходил): Напомнить, что скидка сгорит. Идея: за месяц до сгорания скидки отправить напоминание.
+Покупатель возвращается → к шагу 2.
+
+### Сценарий: Покупатель на маркетплейсе
+Человек, который покупает на Wildberries или Ozon. На Яндекс Маркете продаёт российский дистрибьютор.
+
+1. Находит товар на Wildberries или Ozon. На этих площадках компания продаёт сама.
+2. Задаёт вопрос о товаре. Как применять, кому подходит. Ответить нужно быстро.
+   - ветка (сложный вопрос): Ответ знают технологи. Знания о брендах есть у технологов компании.
+3. Заказывает, площадка доставляет. Товар должен вовремя оказаться на складе маркетплейса.
+   - ветка (чтобы товар не закончился): Товар берут со склада в Минске. Поставку на площадку собирают из остатков склада.
+4. Оставляет отзыв. На отзывы нужно отвечать, и на хорошие, и на плохие.
+Покупатель возвращается за тем же товаром → к шагу 1.
+
+### Сценарий: Дистрибьютор за рубежом
+Компания в России или Казахстане, которая продаёт собственный бренд Милонды в своей стране.
+
+1. Милонда находит возможного партнёра. В стране или городе, где дистрибьютора ещё нет.
+2. Первое письмо и предложение. Нужно заинтересовать и начать разговор.
+3. Образцы и переговоры. От первого контакта до первого счёта проходит около полугода.
+4. Дистрибьютор делает заказ. На экспорт идёт только собственный бренд.
+   - ветка (чтобы товар приехал из Италии): Заказ учитывают в закупке. Раз в месяц менеджер считает, сколько заказать на заводе.
+5. Каждый месяц получает акции. Для экспорта маркетинг готовит отдельные предложения.
+6. Мастера задают вопросы технологам. Из-за разницы во времени вопросы приходят, когда в Минске ночь.
+Следующий заказ → к шагу 4.
+
+### Сценарий: Санаторий или медучреждение
+Покупают одноразовые изделия собственного производства: полотенца, воротнички, халаты. В основном через госзакупки.
+
+1. Заказчик объявляет закупку. Тендер появляется на площадке госзакупок.
+2. Милонда выбирает цену. Главный критерий — цена. Важно знать, по какой цене выигрывали раньше.
+3. Подаёт заявку. Документы и заявка на площадке.
+4. Тендер выигран?. Побеждает тот, кто дал цену ниже.
+   - вариант: Да
+   - вариант: Нет
+   - ветка (не выиграли): Записать, кто выиграл и по какой цене. Пригодится, чтобы точнее назначить цену в следующий раз.
+5. Изделия шьют на своём производстве. Полотенца, воротнички, халаты.
+   - ветка (почему можно продавать медучреждениям): Медицинская регистрация. Изделия зарегистрированы как медицинские.
+6. Поставка заказчику. В срок по договору.
+Следующий тендер → к шагу 1.
+
+## Клиенты опта (ведёт: Руководитель отдела продаж · 12 торговых представителей)
+
+### Клиенты и план
+
+**База салонов и магазинов**
+Что происходит: В базе все известные салоны и торговые точки: и те, кто покупает, и те, кто пока нет. Сейчас с компанией работают 28% этой базы.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: Подсказка представителю: кто давно не заказывал и кто ещё ни разу не покупал.
+- Кто считается постоянным: Клиент, который заказывает не реже одного раза в квартал. Постоянные дают около 80% продаж.
+- Салон полностью наш: Салон красит нашей краской. Такие заказывают чаще всех: краска расходуется каждый день.
+- Берёт только отдельные средства: Красит краской конкурента, а у нас берёт уход или стайлинг. Заказывает реже, примерно раз в два месяца.
+Передаёт дальше: План продаж на месяц; Связаться с клиентом перед машиной (постоянные клиенты); Обход новых салонов (кто ещё не клиент).
+
+**План продаж на месяц**
+Что происходит: В начале месяца каждому торговому представителю ставят план продаж.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: План и его выполнение видны каждый день, без ручных сводок.
+- План представителю: Ставится в начале месяца.
+- Сколько уже сделано: Продажи по клиентам представителя с начала месяца.
+Передаёт дальше: У каждого представителя свои клиенты.
+
+**У каждого представителя свои клиенты**
+Что происходит: Клиенты закреплены по территории: в каждой области свой представитель, в Минске двое. Всего их 12. Если представитель уходит, его клиентов делят между остальными.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: Клиент передаётся вместе с историей: что и когда заказывал, с кем в салоне общаться.
+- Территории: Области и Минск.
+- Представитель ушёл: Клиентов распределяют между оставшимися.
+Передаёт дальше: Категории клиентов.
+
+**Категории клиентов**
+Что происходит: Оптовые клиенты разделены на категории: крупные и остальные.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: Категория клиента пересчитывается сама по объёму закупок.
+- Крупные клиенты: Им больше внимания: их знают лично и поздравляют с праздниками.
+- Остальные: Основная масса салонов и точек.
+Передаёт дальше: Поздравления клиентов опта (крупные клиенты).
+
+### Новые клиенты
+
+**Обход новых салонов**
+Что происходит: Когда машина ушла, представитель ходит по салонам и торговым точкам, которые с компанией ещё не работают, знакомится и рассказывает о брендах.
+Где ведётся сейчас: вручную.
+Решает человек, система может помочь: Готовый список, куда идти: салоны из базы, которые ещё не покупали.
+- Кого обходить: Салоны и точки на его территории, которые пока не клиенты.
+- Итог визита: Что сказали, с кем работают сейчас.
+Передаёт дальше: Мастера, которые работают на дому; Принять заказ и внести в 1С (первый заказ).
+
+**Мастера, которые работают на дому**
+Что происходит: Многие парикмахеры стали самозанятыми и принимают клиентов дома. Представитель по квартирам не пойдёт, таких мастеров можно найти только через соцсети.
+Где ведётся сейчас: вручную. Находят через соцсети.
+Можно автоматизировать: Заявка из соцсетей сразу попадает к представителю нужного региона.
+- Где искать: Соцсети.
+- Кому передать: Представителю по территории мастера.
+Передаёт дальше: Первый заказ нового клиента; Принять заказ и внести в 1С (первый заказ).
+
+**Первый заказ нового клиента** [шаг предположен, на встрече подробно не обсуждали]
+Что происходит: Новый салон или мастер делает первый заказ. Его заносят в базу и закрепляют за представителем.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: Карточка клиента создаётся один раз, дальше все заказы и переписка в ней.
+- Завести клиента: Название, адрес, кто заказывает, кто платит.
+- Закрепить за представителем: По территории.
+Передаёт дальше: Связаться с клиентом перед машиной (стал клиентом).
+
+## Оптовые заказы (ведёт: Торговые представители)
+
+### Сбор заказов к машине
+
+**Связаться с клиентом перед машиной**
+Что происходит: Машина едет в регион два раза в месяц. За несколько дней до неё представитель приходит в салон или пишет в мессенджер и собирает заказ.
+Где ведётся сейчас: вручную. Визиты и переписка в мессенджерах. Многим клиентам сейчас удобнее писать, чем встречаться.
+Можно автоматизировать: Напоминание «скоро машина, что привезти?» уходит клиентам само.
+- Когда машина: В каждый регион два раза в месяц.
+- Кому написать: Всем постоянным клиентам представителя.
+- Кто в салоне заказывает: Где-то директор, где-то администратор, где-то сам мастер, а платит директор. Люди меняются.
+Передаёт дальше: Принять заказ и внести в 1С.
+
+**Принять заказ и внести в 1С**
+Что происходит: Представитель набирает заказ клиента в 1С с планшета. Если клиенту нужен счёт, отправляет счёт.
+Где ведётся сейчас: уже в 1С. Заказ и счёт оформляются в 1С.
+Можно автоматизировать: Клиент пишет заказ в мессенджер, помощник находит эти товары в 1С и готовит заказ. Представитель только подтверждает.
+- Заказ: Представитель вносит позиции вручную.
+- Счёт: Отправляют тем, кому он нужен.
+- Ответ клиенту: Клиенту важно знать, когда приедет заказ.
+Передаёт дальше: Товара нет в наличии; Собрать цифры для заказа (продажи); Видеть продажи и историю клиента (продажи).
+
+**Товара нет в наличии**
+Что происходит: Бывает, что нужной позиции нет на складе. Представитель обязан предупредить клиента и предложить, чем её заменить.
+Где ведётся сейчас: вручную. Представитель сам замечает, чего нет, и сам подбирает замену.
+Можно автоматизировать: Замена подсказывается прямо при наборе заказа.
+- Предупредить клиента: Сказать сразу, а не когда приехала машина.
+- Предложить замену: Похожая позиция, которая есть на складе.
+Передаёт дальше: Предложить акции месяца.
+
+**Предложить акции месяца**
+Что происходит: Каждый месяц есть акционные предложения. Представитель должен проработать их с каждым клиентом. Заодно клиентам отправляют описания новинок.
+Где ведётся сейчас: вручную. Каждую акцию и каждую новинку представитель рассылает своим клиентам картинками в мессенджере, вручную.
+Можно автоматизировать: Акция уходит каждому клиенту сама и с теми товарами, которые ему подходят.
+- Картинка с акцией: Готовит дизайнер.
+- Рассылка: Представитель отправляет каждому клиенту сам.
+- Что подходит клиенту: Салону, который красит нашей краской, нужно одно. Тому, кто берёт только уход, другое.
+Передаёт дальше: Отгрузочный лист.
+
+**Отгрузочный лист**
+Что происходит: Список клиентов, которые сделали заказ в эту машину: адрес доставки, телефон, форма оплаты.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: Лист собирается сам из принятых заказов.
+- Кто в машине: Клиенты с заказом к этой дате.
+- Что нужно водителю: Адрес, телефон, как клиент платит.
+Передаёт дальше: Клиент получил заказ; Рейс в регион (кто в рейсе); Сборка заказов на складе (что собрать).
+
+**Клиент получил заказ** [шаг предположен, на встрече подробно не обсуждали]
+Что происходит: Водитель привозит заказ в салон, клиент принимает товар.
+Где ведётся сейчас: не уточняли.
+Решает человек, система может помочь: Отметка о доставке и сообщение клиенту уходят сами.
+- Передача: Товар и документы.
+- Если что-то не так: Не та позиция или повреждение.
+Передаёт дальше: Оплата заказа.
+
+**Оплата заказа** [шаг предположен, на встрече подробно не обсуждали]
+Что происходит: Клиент оплачивает заказ. Форма оплаты записана в отгрузочном листе.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: Оплата отмечается в заказе, долг виден представителю и руководителю.
+- Как платит клиент: По счёту или при получении.
+- Не оплатил вовремя: Нужно напомнить.
+Передаёт дальше: Следующий заказ.
+
+**Следующий заказ**
+Что происходит: Клиенты заказывают в разном ритме: кто-то в каждую машину, два раза в месяц, кто-то раз в месяц, кто-то раз в два-три месяца.
+Где ведётся сейчас: вручную. Представитель сам помнит, кому и когда пора напомнить.
+Можно автоматизировать: Напоминание приходит по привычному ритму каждого клиента.
+- Ритм клиента: Как часто он обычно заказывает.
+- Пора напомнить: Клиент обычно уже заказал бы, а заказа нет.
+Передаёт дальше: Клиент перестал заказывать.
+
+**Клиент перестал заказывать** [шаг предположен, на встрече подробно не обсуждали]
+Что происходит: Если клиент не заказывал больше квартала, он перестаёт считаться постоянным.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: Сигнал представителю и руководителю до того, как клиент ушёл совсем.
+- Кто затих: Давно нет заказа.
+- Почему: Ушёл к другому бренду, закрылся, сменился закупщик.
+Передаёт дальше: Обход новых салонов (вернуть клиента).
+
+## Тендеры и своё производство
+
+### Санатории и медучреждения
+
+**Найти тендер**
+Что происходит: Санатории и медучреждения покупают одноразовые изделия (полотенца, воротнички, халаты собственного производства) в основном через госзакупки.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: Подходящие тендеры приходят каждое утро одним сообщением.
+- Где искать: Площадки госзакупок.
+- Что хочет заказчик: Условия и техническое задание.
+Передаёт дальше: Назначить цену.
+
+**Назначить цену**
+Что происходит: Главный критерий в тендере — цена. Важно знать, по какой цене выигрывали раньше и кто.
+Где ведётся сейчас: не уточняли.
+Решает человек, система может помочь: История прошлых закупок в одном месте: кто выиграл, по какой цене. Плюс подсказка цены.
+- Прошлые результаты: Какая компания выиграла и за сколько.
+- Наша цена: Чуть ниже цены, которая побеждала раньше.
+Передаёт дальше: Подать заявку на тендер.
+
+**Подать заявку на тендер** [шаг предположен, на встрече подробно не обсуждали]
+Что происходит: Компания готовит документы и подаёт заявку на площадке госзакупок.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: Комплект документов собирается из шаблонов, сроки подачи под контролем.
+- Документы: Комплект для участия.
+- Срок подачи: Нельзя пропустить.
+Передаёт дальше: Поставка по выигранному тендеру.
+
+**Поставка по выигранному тендеру** [шаг предположен, на встрече подробно не обсуждали]
+Что происходит: Изделия поставляют заказчику в срок по договору.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: Сроки поставок по всем договорам видны в одном месте.
+- Что и когда поставить: По условиям договора.
+- Документы: Закрывающие документы заказчику.
+
+### Одноразовые изделия
+
+**Пошив одноразовых изделий**
+Что происходит: Компания сама шьёт одноразовые изделия для салонов красоты: полотенца, воротнички, халаты. Это около 20% оптовых продаж.
+Где ведётся сейчас: не уточняли.
+Решает человек, система может помочь: Сколько шить, видно из заказов салонов и выигранных тендеров.
+- Что шьём: Полотенца, воротнички, халаты.
+- Кому продаём: Салонам, санаториям и медучреждениям.
+Передаёт дальше: Медицинская регистрация; Поставка по выигранному тендеру (изделия); Принять заказ и внести в 1С (изделия для салонов).
+
+**Медицинская регистрация** [шаг предположен, на встрече подробно не обсуждали]
+Что происходит: Изделия зарегистрированы как медицинские. Это позволяет продавать их в санатории и медучреждения.
+Где ведётся сейчас: не уточняли.
+Решает человек, система может помочь: Сроки действия регистраций и документов под контролем.
+- Регистрация: Есть на изделия.
+- Сроки: Документы нужно обновлять.
+
+## Маркетинг (ведёт: Маркетолог · дизайнер · специалист по соцсетям)
+
+### Акции
+
+**Понять, что продаётся, а что нет**
+Что происходит: Маркетолог смотрит статистику продаж: что берут хорошо, что стоит на складе, что принесёт деньги.
+Где ведётся сейчас: уже в 1С. Основание — статистика продаж.
+Можно автоматизировать: Отчёт «что растёт, что залежалось» готов к началу месяца сам.
+- Что идёт хорошо: Можно поддержать рекламой.
+- Что залежалось: Кандидаты на акцию.
+Передаёт дальше: Придумать акции на месяц.
+
+**Придумать акции на месяц**
+Что происходит: Каждый месяц нужны отдельные предложения для опта, для розницы и для экспорта. Это разные покупатели.
+Где ведётся сейчас: вручную. Маркетолог составляет акции сам.
+Решает человек, система может помочь: Помощник предлагает варианты акций по статистике, маркетолог выбирает.
+- Для опта: Салоны и торговые точки.
+- Для розницы: Покупатели девяти магазинов.
+- Для экспорта: Дистрибьюторы в России и Казахстане.
+Передаёт дальше: Оформить картинки и буклеты; Предложить акции месяца (акции для опта); Рассылки и поздравления (акции для розницы); Первое письмо и предложение (акции для экспорта).
+
+**Оформить картинки и буклеты**
+Что происходит: Дизайнер оформляет каждую акцию и каждую новинку. Дизайнер в штате один.
+Где ведётся сейчас: вручную. Всё рисует один дизайнер. С нейросетями пока не работает.
+Решает человек, система может помочь: Картинки с товаром делаются в нейросети за минуты, без фотосессии. Дизайнер правит и утверждает.
+- Картинка акции: Для рассылки клиентам и для соцсетей.
+- Описание новинки: Что за продукт и как работает.
+Передаёт дальше: Итоги акции; Предложить акции месяца (картинки).
+
+**Итоги акции** [шаг предположен, на встрече подробно не обсуждали]
+Что происходит: После акции стоит понять, сработала ли она: что продалось лучше и у кого.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: Сравнение продаж до и во время акции готово само.
+- Что продалось: По товарам акции.
+- У кого сработало: Опт, розница, экспорт.
+Передаёт дальше: Понять, что продаётся, а что нет (выводы).
+
+### Соцсети и видео
+
+**Instagram и канал в Max**
+Что происходит: Компания ведёт Instagram. Для России начали канал в Max, но пока непонятно, кто его читает.
+Где ведётся сейчас: вручную. Ведёт специалист по соцсетям.
+Решает человек, система может помочь: План постов и черновики текстов готовит помощник, специалист правит.
+- Instagram: Основная площадка.
+- Max: Канал для российской аудитории.
+Передаёт дальше: Видео про каждый продукт; Мастера, которые работают на дому (заявки из соцсетей).
+
+**Видео про каждый продукт** [это пожелание, сейчас так не делают]
+Что происходит: Про каждый продукт хочется показать, как он работает и какой даёт результат.
+Где ведётся сейчас: вручную. Нужно снимать, продуктов много.
+Решает человек, система может помочь: Короткие ролики собираются из фото товара и объяснений технолога.
+- Что показать: Как продукт действует.
+- Где показать: Соцсети и рассылки клиентам.
+Передаёт дальше: Сообщения и заявки из соцсетей.
+
+**Сообщения и заявки из соцсетей** [шаг предположен, на встрече подробно не обсуждали]
+Что происходит: Люди пишут в Instagram: мастера, салоны, обычные покупатели. Каждому нужно ответить и передать дальше.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: Все сообщения в одном окне, заявка сразу уходит нужному человеку.
+- Кто пишет: Мастер, салон, покупатель.
+- Кому передать: Представителю, магазину или технологу.
+Передаёт дальше: Поздравления клиентов опта; Мастера, которые работают на дому (мастер); Вопросы по окрашиванию (вопрос по окрашиванию).
+
+**Поздравления клиентов опта**
+Что происходит: Крупных клиентов знают лично и поздравляют с праздниками. Системы для всех клиентов нет: в каждом салоне свой человек, и они меняются.
+Где ведётся сейчас: вручную. Поздравляют только крупных, по памяти.
+Можно автоматизировать: Напоминание о дне рождения и празднике каждого важного клиента.
+- Кого поздравлять: Директор, администратор или мастер, смотря кто заказывает.
+- Когда: Дни рождения и праздники.
+
+## Розничные магазины (ведёт: 9 магазинов)
+
+### Магазин и продавцы
+
+**Ассортимент магазина**
+Что происходит: У компании 9 магазинов, это около 38% оборота. В них продают свои четыре бренда и марки других поставщиков, выбор шире, чем в опте.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: Единая база товаров: что это, для чего, с чем сочетается. У продавца под рукой.
+- Свои бренды: Четыре бренда компании.
+- Другие марки: От сторонних поставщиков.
+Передаёт дальше: Новый продавец.
+
+**Новый продавец**
+Что происходит: Новому продавцу нужно разобраться в косметике: брендов и товаров много.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: Помощник отвечает на вопросы продавца по товарам и проверяет, что тот запомнил.
+- Изучить товары: Что для чего, чем отличается.
+- Проверить знания: Готов ли человек работать с покупателем.
+Передаёт дальше: Пополнение магазина.
+
+**Пополнение магазина** [шаг предположен, на встрече подробно не обсуждали]
+Что происходит: Товар в магазины приходит со склада в Минске.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: Заявка на пополнение формируется сама по остаткам магазина.
+- Что заканчивается: По остаткам магазина.
+- Заявка на склад: Что привезти.
+Передаёт дальше: Продажа покупателю.
+
+**Продажа покупателю** [шаг предположен, на встрече подробно не обсуждали]
+Что происходит: Продавец помогает выбрать и продаёт. Примерно половина покупателей предъявляет дисконтную карту.
+Где ведётся сейчас: не уточняли.
+Решает человек, система может помочь: Продавец видит, что покупатель брал раньше, и может посоветовать точнее.
+- Подбор: Что подойдёт покупателю.
+- Карта: Скидка по дисконтной карте.
+
+### Покупатели с картой
+
+**Дисконтная карта**
+Что происходит: Примерно у половины покупателей есть дисконтная карта. К ней привязан номер телефона и, если покупатель указал, день рождения.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: Карта, покупки и рассылки покупателя в одном месте.
+- Что известно о покупателе: Телефон и день рождения.
+- Акции для владельцев карт: Отдельные предложения.
+Передаёт дальше: Рассылки и поздравления; Продажа покупателю (карта покупателя).
+
+**Рассылки и поздравления**
+Что происходит: Покупателям с картой пишут в Viber: рассказывают об акциях, поздравляют с днём рождения и приглашают со скидкой.
+Где ведётся сейчас: не уточняли. Рассылки идут через Viber.
+Можно автоматизировать: Поздравление и приглашение уходят сами в нужный день.
+- День рождения: Поздравление и скидка.
+- Акции: Информация для владельцев карт.
+- Про Viber: Для массовых рассылок нужен статус партнёра Viber, получить его непросто.
+Передаёт дальше: Напомнить, что скидка сгорит.
+
+**Напомнить, что скидка сгорит** [это пожелание, сейчас так не делают]
+Что происходит: Идея: если покупатель год не приходил, скидка аннулируется. За месяц до этого ему приходит напоминание.
+Где ведётся сейчас: вручную. Пока это идея, так не делают. Возврат таких покупателей небольшой.
+Можно автоматизировать: Система сама находит такие карты и отправляет напоминание.
+- Кого искать: Тех, кто не был почти год.
+- Что написать: «Скидка сгорит через месяц, заходите».
+
+## Экспорт и маркетплейсы
+
+### Дистрибьюторы за рубежом
+
+**Найти дистрибьютора**
+Что происходит: На экспорт идёт только собственный бренд. Сейчас это Россия и Казахстан. Нужно находить компании в странах и городах, где партнёра ещё нет.
+Где ведётся сейчас: вручную. Пробовали сделать ИИ-помощника для поиска, результат пока не устроил.
+Можно автоматизировать: Помощник собирает список подходящих компаний по стране или городу.
+- Где ещё нет партнёра: Страны и города России.
+- Кто может стать партнёром: Компании, похожие на саму Милонду.
+Передаёт дальше: Первое письмо и предложение.
+
+**Первое письмо и предложение**
+Что происходит: Новой компании отправляют коммерческое предложение и начинают общение. От первого контакта до первого счёта проходит около полугода.
+Где ведётся сейчас: вручную.
+Решает человек, система может помочь: Черновик письма и предложения под конкретную компанию готовит помощник, человек отправляет.
+- Заинтересовать: Первое письмо и предложение.
+- Не потерять за полгода: Переговоры долгие.
+Передаёт дальше: Образцы и переговоры.
+
+**Образцы и переговоры** [шаг предположен, на встрече подробно не обсуждали]
+Что происходит: Будущий партнёр пробует продукт и обсуждает условия. Это долгий этап.
+Где ведётся сейчас: не уточняли.
+Решает человек, система может помочь: Видно, на каком шаге каждый партнёр и что ему обещали.
+- Образцы: Партнёр тестирует продукт.
+- Условия: Цены и объёмы.
+Передаёт дальше: Заказ дистрибьютора.
+
+**Заказ дистрибьютора** [шаг предположен, на встрече подробно не обсуждали]
+Что происходит: Дистрибьютор заказывает собственный бренд компании. Для экспорта каждый месяц готовят отдельные акции.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: Заказ, счёт и отгрузка дистрибьютору в одной карточке.
+- Заказ: Что и сколько.
+- Отгрузка: В Россию или Казахстан.
+Передаёт дальше: Собрать цифры для заказа (заказ на экспорт).
+
+### Маркетплейсы
+
+**Wildberries и Ozon**
+Что происходит: На Wildberries и Ozon компания продаёт сама. На Яндекс Маркете продаёт российский дистрибьютор.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: Ответы на отзывы покупателей готовятся сами, в одном стиле.
+- Свои площадки: Wildberries и Ozon.
+- Отзывы: Покупатели пишут отзывы и вопросы.
+Передаёт дальше: Отзывы и вопросы покупателей.
+
+**Отзывы и вопросы покупателей** [шаг предположен, на встрече подробно не обсуждали]
+Что происходит: Покупатели на маркетплейсах оставляют отзывы и задают вопросы. На них нужно отвечать.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: Черновик ответа готов сразу, человек только подтверждает.
+- Отзывы: Хорошие и плохие.
+- Вопросы о товаре: Как применять, кому подходит.
+Передаёт дальше: Поставки на маркетплейс.
+
+**Поставки на маркетплейс** [шаг предположен, на встрече подробно не обсуждали]
+Что происходит: Товар нужно вовремя довозить на склады маркетплейсов, чтобы он не заканчивался.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: Подсказка, что и когда довезти, по продажам на площадке.
+- Остатки на площадке: Что заканчивается.
+- Поставка: Собрать и отправить.
+
+## Закупка у поставщиков (ведёт: Менеджер по закупкам)
+
+### Расчёт заказа
+
+**Собрать цифры для заказа**
+Что происходит: Раз в месяц менеджер выгружает из 1С продажи и остатки склада и переносит их в таблицу Excel. Туда же вносит товар, который уже в пути.
+Где ведётся сейчас: вручную. Цифры есть в 1С, но в Excel их переносят руками.
+Можно автоматизировать: Продажи, остатки и товар в пути попадают в расчёт сами.
+- Продажи: Помесячно, по каждому товару.
+- Остатки на складе: На сегодняшний день.
+- Товар в пути: Что уже заказано и едет.
+Передаёт дальше: Посчитать, сколько заказывать.
+
+**Посчитать, сколько заказывать**
+Что происходит: Формулы в Excel считают средние продажи и показывают, сколько нужно к моменту прихода машины. От заказа до склада проходит около месяца.
+Где ведётся сейчас: вручную. Считает таблица Excel, которую менеджер ведёт сам. Товаров очень много.
+Можно автоматизировать: Тот же расчёт по вашим формулам, шаг за шагом, по всем товарам сразу.
+- Средние продажи: Сколько уходит в месяц.
+- Срок поставки: Две недели поставщик собирает заказ, две недели едет машина.
+- Запас: Чтобы хватило до следующей поставки.
+Передаёт дальше: Проверить каждую позицию глазами.
+
+**Проверить каждую позицию глазами**
+Что происходит: Формула ошибается, и менеджер правит цифры вручную. Пример: товар продаётся по 1000 штук в месяц, но два месяца продано по 50, потому что его не было на складе. Формула решит, что нужно меньше.
+Где ведётся сейчас: вручную. Менеджер просматривает и правит каждую позицию сам. Это самая долгая часть работы.
+Решает человек, система может помочь: Система сама помечает месяцы, когда товара не было, и округляет до целых коробок. Человек проверяет только спорное.
+- Месяцы без товара: Продаж мало не потому, что не берут, а потому, что нечего было продавать.
+- Целые коробки: Поставщик отпускает коробками, а формула выдаёт, например, 23 штуки.
+- Спорные позиции: Где цифра выглядит странно.
+Передаёт дальше: Отправить заказ поставщику (готовый расчёт).
+
+### Работа с поставщиком
+
+**Отправить заказ поставщику**
+Что происходит: Собственный бренд заказывают на заводе в Италии каждый месяц. Три бренда на дистрибуции (два немецких и один итальянский) заказывают реже.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: Заказ для поставщика формируется из готового расчёта.
+- Свой бренд: Каждый месяц.
+- Бренды на дистрибуции: Реже, чем свой бренд.
+Передаёт дальше: Сверить ответ поставщика.
+
+**Сверить ответ поставщика**
+Что происходит: Поставщик присылает подтверждение и счёт. Менеджер сверяет, правильные ли цены и количество.
+Где ведётся сейчас: вручную. Сверяют глазами, строку за строкой.
+Можно автоматизировать: Заказ и счёт сравниваются сами, расхождения подсвечены.
+- Цены: Те ли, что в договорённостях.
+- Количество: Столько ли, сколько заказывали.
+Передаёт дальше: У поставщика чего-то нет; Доставка на склад в Минске (заказ подтверждён); Оплата поставщику (счёт сверен).
+
+**У поставщика чего-то нет**
+Что происходит: Тогда заказ меняют на ходу. Пример: нет оксиданта 6%, значит, нужно взять больше 3% и 9%, клиенты их смешают.
+Где ведётся сейчас: вручную. Решает менеджер, по опыту.
+Решает человек, система может помочь: Система подсказывает замену по правилам, которые менеджер один раз описал.
+- Чего нет: Позиции, которые поставщик не привезёт.
+- Чем заменить: Нужно знать продукт.
+Передаёт дальше: Оплата поставщику; Товара нет в наличии (чего не будет).
+
+**Оплата поставщику** [шаг предположен, на встрече подробно не обсуждали]
+Что происходит: Счёт поставщика нужно оплатить, чтобы заказ ушёл в работу.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: Счета поставщиков и сроки оплаты в одном списке.
+- Счёт: После сверки.
+- Срок: Чтобы не задержать поставку.
+Передаёт дальше: Доставка на склад в Минске (заказ оплачен).
+
+## Склад и доставка (ведёт: Склад в Минске · водители)
+
+### Поставка из-за границы
+
+**Доставка на склад в Минске**
+Что происходит: Товар из Италии и Германии везут сторонние перевозчики. Склад один, в Минске.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: Отдел продаж видит, что и когда появится на складе.
+- Перевозчики: Сторонние компании.
+- Приход на склад: Товар становится доступен для заказов.
+Передаёт дальше: Приёмка на складе; Собрать цифры для заказа (остатки); Товара нет в наличии (что появилось на складе).
+
+**Приёмка на складе** [шаг предположен, на встрече подробно не обсуждали]
+Что происходит: Склад принимает товар и сверяет его с заказом. После этого товар появляется в остатках.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: Расхождения с заказом видны сразу, остатки обновляются.
+- Сверка: Что заказали и что приехало.
+- Остатки: Товар доступен для продажи.
+Передаёт дальше: Пополнение магазина (товар на складе); Поставки на маркетплейс (товар на складе).
+
+### Развоз по Беларуси
+
+**Сборка заказов на складе** [шаг предположен, на встрече подробно не обсуждали]
+Что происходит: Склад собирает заказы клиентов к рейсу по отгрузочному листу.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: Лист сборки приходит на склад сам, собранный заказ отмечается.
+- Что собрать: Заказы клиентов этого рейса.
+- Собрано: Заказ готов к погрузке.
+Передаёт дальше: Рейс в регион.
+
+**Рейс в регион**
+Что происходит: По Беларуси развозят сами: в штате свой водитель, остальных нанимают. В каждый регион машина едет два раза в месяц.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: График рейсов виден представителям и подставляется в сообщения клиентам.
+- Водители: Свой и наёмные.
+- График: Два раза в месяц в каждый регион.
+Передаёт дальше: Маршрут по точкам; Связаться с клиентом перед машиной (дата машины); Клиент получил заказ (привезли).
+
+**Маршрут по точкам**
+Что происходит: Водитель смотрит отгрузочный лист и сам решает, в каком порядке объезжать города и точки. Опытные водители знают дорогу.
+Где ведётся сейчас: вручную. Маршрут строит водитель.
+Решает человек, система может помочь: Порядок точек можно подсказать по адресам из отгрузочного листа.
+- Отгрузочный лист: Города и адреса этого рейса.
+- Порядок объезда: По пути следования.
+
+## Свой бренд и технологи (ведёт: Технологи · дизайнер)
+
+### Новый продукт своего бренда
+
+**Решить, какой продукт нужен**
+Что происходит: Сначала компания сама понимает, какого продукта не хватает и каким он должен быть.
+Где ведётся сейчас: вручную. Решают внутри компании.
+Решает человек, система может помочь: Сводка в помощь: о чём спрашивают клиенты и чего нет в линейке.
+- Чего не хватает: Идея продукта.
+- Каким он должен быть: Требования к продукту.
+Передаёт дальше: Запросить образцы на заводе.
+
+**Запросить образцы на заводе**
+Что происходит: Собственный бренд по контракту делает завод в Италии. Это сторонняя компания, она производит и для других. Завод присылает варианты: разные формулы, разные отдушки.
+Где ведётся сейчас: вручную.
+Решает человек, система может помочь: Все варианты образцов записаны в одной карточке продукта.
+- Запрос: Что нужно получить.
+- Варианты: Несколько образцов одного продукта.
+Передаёт дальше: Протестировать образцы.
+
+**Протестировать образцы**
+Что происходит: Штатные технологи-парикмахеры пробуют образцы в работе. Подходящий образец одобряют.
+Где ведётся сейчас: вручную. Тестируют технологи.
+Решает человек, система может помочь: Результаты тестов записаны рядом с каждым образцом.
+- Тест: Технолог работает с образцом.
+- Одобрение: Выбирают один вариант.
+Передаёт дальше: Этикетка и упаковка.
+
+**Этикетка и упаковка**
+Что происходит: Дизайнер завода присылает свой вариант этикетки. Дальше его дорабатывают вместе со своим дизайнером, потом делают упаковку.
+Где ведётся сейчас: вручную. Работают два дизайнера: заводской и свой.
+Решает человек, система может помочь: Варианты оформления быстро собираются в нейросети, дизайнер выбирает и доводит.
+- Этикетка: Вариант от дизайнера завода.
+- Упаковка: Коробки и наборы.
+Передаёт дальше: Запуск новинки в продажу; Оформить картинки и буклеты (новинка).
+
+**Запуск новинки в продажу** [шаг предположен, на встрече подробно не обсуждали]
+Что происходит: Готовый продукт приходит на склад. О нём нужно рассказать представителям, магазинам и клиентам.
+Где ведётся сейчас: не уточняли.
+Можно автоматизировать: Описание и картинки новинки расходятся по всем каналам сразу.
+- Рассказать своим: Представителям и продавцам.
+- Рассказать клиентам: Рассылка и соцсети.
+Передаёт дальше: Предложить акции месяца (новинка).
+
+### Технологи
+
+**Обучение парикмахеров**
+Что происходит: Технологи учат парикмахеров работать на брендах компании.
+Где ведётся сейчас: вручную. Обучают технологи лично.
+Решает человек, система может помочь: Материалы обучения собраны в одну базу знаний по брендам.
+- Чему учат: Работа с краской и уходом брендов.
+- Кого учат: Парикмахеров, которые работают на брендах компании.
+Передаёт дальше: Вопросы по окрашиванию.
+
+**Вопросы по окрашиванию**
+Что происходит: Парикмахеры пишут с рабочими вопросами. Пример: у клиента натуральная база 7, хочет стать 9, какой тон краски взять. Из России и Казахстана вопросы приходят, когда в Минске уже ночь.
+Где ведётся сейчас: вручную. Отвечают технологи лично. Пробовали сделать ИИ-помощника, но он отвечал не так, как нужно.
+Можно автоматизировать: Чат-помощник отвечает круглосуточно по базе знаний брендов, а сложные случаи передаёт технологу.
+- База знаний: Всё о брендах: краски, тона, правила смешивания. Её собирают и проверяют вместе с технологами.
+- Ответ в чате: Мастер пишет вопрос в Telegram.
+- Сложный случай: Вопрос, в котором помощник не уверен.
+Передаёт дальше: Видео про каждый продукт (о чём спрашивают); Отзывы и вопросы покупателей (ответы о товаре).
+
+## Руководство и данные (ведёт: Директор · руководители)
+
+### Контроль и данные
+
+**Видеть продажи и историю клиента** [это пожелание, сейчас так не делают]
+Что происходит: Руководству нужно быстро смотреть историю любого клиента и продажи в целом. База большая, данные минимум за пять лет.
+Где ведётся сейчас: уже в 1С. Данные есть в 1С, но смотреть их сверху неудобно.
+Можно автоматизировать: Одна страница для руководителя: продажи, клиенты, представители, остатки.
+- История клиента: Что и когда покупал.
+- Картина целиком: Опт, розница, экспорт.
+Передаёт дальше: Данные остаются внутри компании; План продаж на месяц (план); Посчитать, сколько заказывать (история продаж).
+
+**Данные остаются внутри компании** [это пожелание, сейчас так не делают]
+Что происходит: Обязательное условие: данные о клиентах и продажах не должны уходить наружу.
+Где ведётся сейчас: не уточняли.
+Решает человек, система может помочь: Система работает на серверах в Беларуси, имена и телефоны скрываются перед отправкой в нейросеть.
+- Где хранятся данные: На серверах компании или арендованных в Беларуси.
+- Личные данные: Имена и телефоны клиентов.
+</script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById('cg-data').textContent);
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const FIRST = D.lanes[0].id, SVC = ['g_ctrl'];
+  const DEP = Object.fromEntries(D.depts.map(d => [d.id, d]));
+  const LANE = Object.fromEntries(D.lanes.map((l,i) => [l.id, {...l, i}]));
+  const NODE = Object.fromEntries(D.nodes.map(n => [n.id, n]));
+  const hue = lane => `var(--d-${LANE[lane].dept})`;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const outE = {}, inE = {};
+  D.edges.forEach(e => { (outE[e.f] ??= []).push(e); (inE[e.t] ??= []).push(e); });
+  const textOf = n => [n.title, n.detail, n.crmNote, n.auto, LANE[n.lane].label, LANE[n.lane].dlabel, n.owner, ...n.subs.flatMap(s => [s.t, s.x, s.h])].join(' ').toLowerCase();
+  const BOLT = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M6 0 1 6h3l-1 4 5-6H5z"/></svg>';
+  const KIND = {wish:{s:'хотят', n:'Пожелание · сейчас так не делают'}, hyp:{s:'предложение', n:'Логичный шаг · на встрече подробно не обсуждали'}};
+  const kindChip = n => KIND[n.kind] ? `<span class="chipx ${n.kind}">${KIND[n.kind].s}</span>` : '';
+  const crmChip = n => kindChip(n) + (n.crm===true ? '<span class="chipx crm">1С</span>' : n.crm===false ? '<span class="chipx nocrm">вручную</span>' : '');
+  const autoChip = n => n.ak==='auto' ? `<span class="chipx auto">${BOLT}авто</span>` : '';
+  const ICON = {
+    clients:'<path d="M2.5 4.5h9v6H7l-2.5 2v-2h-2z"/>',
+    marketing:'<path d="M2.5 6v2.5h2l4 2.5v-8l-4 2.5h-2z M10.5 5.5a2 2 0 0 1 0 3.5"/>',
+    buying:'<path d="M2.5 4.5h9l-1 7h-7z M5 4.5a2 2 0 0 1 4 0"/>',
+    cnwh:'<path d="M2.5 5 7 2.5 11.5 5v5L7 12.5 2.5 10z M2.5 5 7 7.5 11.5 5 M7 7.5v5"/>',
+    logistics:'<path d="M1.5 4h7v5h-7z M8.5 6h2.5l1.5 2v1h-4z"/><circle cx="3.5" cy="10" r="1"/><circle cx="10" cy="10" r="1"/>',
+    customs:'<path d="M7 1.8 11.5 3.5v3.5c0 2.6-2 4.4-4.5 5.2C4.5 11.4 2.5 9.6 2.5 7V3.5z M5 7l1.5 1.5L9.2 5.8"/>',
+    dest:'<path d="M2 6.5 7 2.5l5 4V12H2z M5.5 12V8.5h3V12"/>',
+    finance:'<circle cx="7" cy="7" r="4.5"/><path d="M7 4.5v5 M5.5 6h2a1 1 0 0 1 0 2H5.5"/>',
+    accounting:'<path d="M3.5 2h5l2 2v8h-7z M5.5 6.5h3 M5.5 9h3"/>',
+    legal:'<path d="M7 2v10 M3 4h8 M3 4 1.8 7.5a1.4 1.4 0 0 0 2.4 0z M11 4l-1.2 3.5a1.4 1.4 0 0 0 2.4 0z M4.5 12h5"/>',
+    people:'<circle cx="7" cy="5" r="2.2"/><path d="M3 12a4 4 0 0 1 8 0"/>',
+    retail:'<path d="M2 6.5 7 2.5l5 4V12H2z M5.5 12V8.5h3V12"/>',
+    export:'<circle cx="7" cy="7" r="4.8"/><path d="M2.2 7h9.6 M7 2.2c-2 1.6-2 8 0 9.6 M7 2.2c2 1.6 2 8 0 9.6"/>',
+    product:'<path d="M5.5 2h3 M6 2v3.5L3 11.5h8L8 5.5V2 M4.3 9h5.4"/>',
+    orders:'<path d="M3.5 2h5l2 2v8h-7z M5.5 6.5h3 M5.5 9h3"/>',
+    gov:'<path d="M7 1.8 11.5 3.5v3.5c0 2.6-2 4.4-4.5 5.2C4.5 11.4 2.5 9.6 2.5 7V3.5z M5 7l1.5 1.5L9.2 5.8"/>',
+    production:'<circle cx="7" cy="7" r="2"/><path d="M7 2v2 M7 10v2 M2 7h2 M10 7h2 M3.5 3.5l1.4 1.4 M9.1 9.1l1.4 1.4 M3.5 10.5l1.4-1.4 M9.1 4.9l1.4-1.4"/>',
+    fork:'<circle cx="7" cy="7" r="4.5"/><circle cx="7" cy="7" r="1.3" fill="currentColor" stroke="none"/>',
+    start:'<circle cx="7" cy="7" r="2.5"/><path d="M7 1.5v1.5 M7 11v1.5 M1.5 7H3 M11 7h1.5"/>',
+    management:'<path d="M3 12V2.5h7L8.5 5 10 7.5H3"/>'
+  };
+  const ico = k => `<svg viewBox="0 0 14 14" aria-hidden="true">${ICON[k]||ICON.management}</svg>`;
+  let mode = null;
+  const MODES = {
+    crm:{n:'Уже в 1С', f:n => n.crm===true},
+    nocrm:{n:'Делается вручную', f:n => n.crm===false},
+    auto:{n:'Можно автоматизировать', f:n => n.ak==='auto'}
+  };
+  const cnt = k => D.nodes.filter(MODES[k].f).length, N = D.nodes.length;
+
+  const F = (() => {
+    const wrap = document.getElementById('gwrap'), vp = document.getElementById('vp'), stage = document.getElementById('stage'), cv = document.getElementById('cv');
+    const CW=232, CH=134, ROW=180, GAP=200, SLOTW=CW+GAP, TOP=150, LEFT=60;
+    const isSeq = e => NODE[e.f].lane===NODE[e.t].lane && NODE[e.t].order===NODE[e.f].order+1;
+    const seq = D.edges.filter(isSeq), cross = D.edges.filter(e => !isSeq(e));
+    const byLane = {}; D.lanes.forEach(l => byLane[l.id] = D.nodes.filter(n=>n.lane===l.id).sort((a,b)=>a.order-b.order));
+    // --- place department columns: each starts level with the step that triggers it
+    const place = {}, DORD = [...new Set(D.lanes.map(l => l.dept))], rowAt = {};
+    D.lanes.forEach(l => { const s = DORD.indexOf(l.dept), r = rowAt[s] ?? 0; place[l.id] = {slot:s, row:r}; rowAt[s] = r + byLane[l.id].length + 1; });
+    const minSlot = Math.min(...Object.values(place).map(p=>p.slot)), minRow = Math.min(...Object.values(place).map(p=>p.row));
+    const pos = {};
+    D.nodes.forEach(n => { const p = place[n.lane], slot = p.slot-minSlot, row = p.row-minRow+n.order;
+      pos[n.id] = {slot,row,x:LEFT+slot*SLOTW,y:TOP+row*ROW,cx:LEFT+slot*SLOTW+CW/2,cy:TOP+row*ROW+CH/2}; });
+    const nSlots = Math.max(...Object.values(pos).map(p=>p.slot))+1, nRows = Math.max(...Object.values(pos).map(p=>p.row))+1;
+    const W = LEFT + nSlots*SLOTW + 40, H = TOP + nRows*ROW + 60;
+    cv.style.width = W+'px'; cv.style.height = H+'px'; cv.style.setProperty('--cw',CW+'px'); cv.style.setProperty('--ch',CH+'px');
+    // --- cards + column headers
+    const cards = {}, laneEls = {};
+    const svg = document.createElementNS(SVGNS,'svg'); svg.setAttribute('class','gedges'); svg.setAttribute('width',W); svg.setAttribute('height',H); svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    svg.innerHTML = `<defs><marker id="ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="gmk" d="M0 1 L9 5 L0 9 z"/></marker>
+      <marker id="gah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="gmkh" d="M0 1 L9 5 L0 9 z"/></marker>
+      <marker id="gas" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="gmks" d="M0 1 L9 5 L0 9 z"/></marker></defs>`;
+    cv.appendChild(svg);
+    DORD.forEach((d, s) => { const h = document.createElement('div'); h.className='deph'; h.style.setProperty('--h',`var(--d-${d})`); h.style.left=(LEFT+s*SLOTW)+'px'; h.style.top='74px';
+      const k = D.nodes.filter(n => LANE[n.lane].dept===d).length; h.innerHTML = `${ico(d)}<b>${esc(DEP[d].label)}</b><span>${k}</span>`; cv.appendChild(h); });
+    D.lanes.forEach(l => { const first = byLane[l.id][0], p = pos[first.id];
+      const h = document.createElement('div'); h.className='colh'; h.style.setProperty('--h',hue(l.id)); h.style.left=p.x+'px'; h.style.top=(p.y-30)+'px';
+      h.innerHTML = `<i></i>${esc(l.label)}<span>· ${byLane[l.id].length}</span>`; cv.appendChild(h); laneEls[l.id] = h; });
+    D.nodes.forEach(n => { const p = pos[n.id];
+      const b = document.createElement('div'); b.className = `gc k-said ${n.crm===true?'is-crm':n.crm===false?'no-crm':''} ${n.ak==='auto'?'is-auto':''}`; b.dataset.id = n.id; b.id='gc-'+n.id;
+      b.style.setProperty('--h',hue(n.lane)); b.style.left=p.x+'px'; b.style.top=p.y+'px'; b.tabIndex=0; b.setAttribute('role','button');
+      b.setAttribute('aria-label', `${n.title}. ${LANE[n.lane].dlabel}, ${LANE[n.lane].label}. ${n.crm===true?'Уже в 1С':n.crm===false?'Вручную':''}`);
+      b.innerHTML = `<div class="hd">${ico(LANE[n.lane].dept)}<span class="tg">${esc(LANE[n.lane].label)}</span><span class="gn">${n.subs.length}</span></div><div class="bd"><div class="tt">${esc(n.title)}</div><div class="tx">${esc(n.detail)}</div><div class="ft">${crmChip(n)}${autoChip(n)}</div></div>`;
+      cv.appendChild(b); cards[n.id] = b; });
+    // --- orthogonal routing: vertical tracks in gaps, horizontal corridors between rows
+    const tracks = {}, lanesY = {};
+    const gapX = g => LEFT + g*SLOTW + CW;
+    // tracks in a gap: flows to the right use the left half (near their source), flows to the left use the right half
+    function allocTrack(g, y1, y2, dir=1){ if (y1>y2) [y1,y2]=[y2,y1]; const arr = tracks[g] ??= []; const NT=20, step=(GAP-36)/(NT-1);
+      const order = dir>0 ? [...Array(NT).keys()] : [...Array(NT).keys()].reverse();
+      for (const j of order){ const tr = arr[j] ??= {x:gapX(g)+18+j*step, ivs:[]}; if (!tr.ivs.some(iv => y1-7 < iv[1] && iv[0] < y2+7)){ tr.ivs.push([y1,y2]); return tr.x; } }
+      const j = order[NT-1]; arr[j].ivs.push([y1,y2]); return arr[j].x; }
+    function allocLane(r, x1, x2){ if (x1>x2) [x1,x2]=[x2,x1]; const arr = lanesY[r] ??= []; const base = TOP + r*ROW - (ROW-CH)/2;
+      for (const dy of [0,-8,8,-16,16]){ let tr = arr.find(a=>a.dy===dy); if (!tr){ tr={dy,ivs:[]}; arr.push(tr); } if (!tr.ivs.some(iv => x1-6 < iv[1] && iv[0] < x2+6)){ tr.ivs.push([x1,x2]); return base+dy; } }
+      return base; }
+    const ports = {};
+    cross.forEach(e => { const s=pos[e.f], t=pos[e.t]; let ss, ts;
+      if (s.slot===t.slot){ ss='r'; ts='r'; } else if (t.slot>s.slot){ ss='r'; ts='l'; } else { ss='l'; ts='r'; }
+      e._ss=ss; e._ts=ts; (ports[e.f+':'+ss] ??= []).push(e); (ports[e.t+':'+ts] ??= []).push(e); });
+    const portY = (id, side, e) => { const arr = ports[id+':'+side], i = arr.indexOf(e); return pos[id].cy + (i-(arr.length-1)/2)*9; };
+    function route(e){
+      const s=pos[e.f], t=pos[e.t], sy=portY(e.f,e._ss,e), ty=portY(e.t,e._ts,e);
+      const sx = e._ss==='r' ? s.x+CW : s.x, tx = e._ts==='l' ? t.x : t.x+CW;
+      if (s.slot===t.slot){ const x = allocTrack(s.slot, sy, ty, 1); return [[sx,sy],[x,sy],[x,ty],[tx,ty]]; }
+      const dir = t.slot>s.slot ? 1 : -1;
+      if (Math.abs(t.slot-s.slot)===1){ const x = allocTrack(Math.min(s.slot,t.slot), sy, ty, dir); return [[sx,sy],[x,sy],[x,ty],[tx,ty]]; }
+      const gS = dir>0 ? s.slot : s.slot-1, gT = dir>0 ? t.slot-1 : t.slot;
+      const cy = allocLane(t.row, gapX(Math.min(gS,gT)), gapX(Math.max(gS,gT))+GAP);
+      const x1 = allocTrack(gS, sy, cy, dir), x2 = allocTrack(gT, cy, ty, dir);
+      return [[sx,sy],[x1,sy],[x1,cy],[x2,cy],[x2,ty],[tx,ty]];
+    }
+    function pathD(pts, R=10){ let d=`M${pts[0][0]} ${pts[0][1]}`;
+      for (let i=1;i<pts.length-1;i++){ const [ax,ay]=pts[i-1],[bx,by]=pts[i],[cx,cy]=pts[i+1]; const l1=Math.hypot(bx-ax,by-ay)||1, l2=Math.hypot(cx-bx,cy-by)||1, r=Math.min(R,l1/2,l2/2);
+        d+=` L${bx-(bx-ax)/l1*r} ${by-(by-ay)/l1*r} Q${bx} ${by} ${bx+(cx-bx)/l2*r} ${by+(cy-by)/l2*r}`; }
+      const L=pts[pts.length-1]; return d+` L${L[0]} ${L[1]}`; }
+    const edgeEls = [];
+    function addEdge(pts, e, cls){
+      const p = document.createElementNS(SVGNS,'path'); p.setAttribute('d', pathD(pts)); p.setAttribute('class','ge '+cls); p.setAttribute('marker-end',cls.includes('svc')?'url(#gas)':'url(#ga)');
+      p.dataset.f=e.f; p.dataset.t=e.t; if (cls.includes('seq')) p.style.setProperty('--h', hue(NODE[e.f].lane)); svg.appendChild(p);
+      let lab = null;
+      if (e.l && !cls.includes('seq') && cls.includes('svc')) lab = null;
+      if (e.l){ let best=0, bi=0; for (let i=0;i<pts.length-1;i++){ const L=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]); if (L>best){best=L;bi=i;} }
+        const a=pts[bi], b=pts[bi+1], vert = a[0]===b[0];
+        lab = document.createElement('div'); lab.className='glabel'+(cls.includes('svc')?' svc':''); lab.textContent=e.l; lab.dataset.f=e.f; lab.dataset.t=e.t;
+        const fr = vert ? .5 : .3 + .4*((edgeEls.length*7)%5)/4;
+        lab.style.left = (a[0]+(b[0]-a[0])*fr)+'px'; lab.style.top = (a[1]+(b[1]-a[1])*fr)+'px';
+        if (vert && cls.includes('seq')){ lab.style.transform='translate(6px,-50%)'; }
+        cv.appendChild(lab); }
+      edgeEls.push({p, lab, e});
+    }
+    seq.forEach(e => { const s=pos[e.f], t=pos[e.t]; addEdge([[s.cx,s.y+CH],[t.cx,t.y]], e, 'seq'); });
+    cross.sort((a,b) => Math.abs(pos[a.t].row-pos[a.f].row) - Math.abs(pos[b.t].row-pos[b.f].row))
+      .forEach(e => { const back = pos[e.t].row < pos[e.f].row || (NODE[e.f].lane===NODE[e.t].lane && NODE[e.t].order < NODE[e.f].order); const svc = SVC.includes(NODE[e.f].lane) || SVC.includes(NODE[e.t].lane); addEdge(route(e), e, (back ? 'dash' : '') + (svc ? ' svc' : '')); });
+    // --- zoom & pan
+    let z = 1, fitted = false;
+    const zval = document.getElementById('zval');
+    function applyZoom(){ cv.style.transform=`scale(${z})`; stage.style.width=W*z+'px'; stage.style.height=H*z+'px'; zval.textContent=Math.round(z*100)+'%'; cv.classList.toggle('zlo', z < .9); drawMini(); }
+    function setZoom(nz, cx, cy){ const r = vp.getBoundingClientRect(); nz=Math.max(.15,Math.min(1.5,nz)); cx ??= r.width/2; cy ??= r.height/2;
+      const wx=(vp.scrollLeft+cx)/z, wy=(vp.scrollTop+cy)/z; z=nz; applyZoom(); vp.scrollLeft=wx*z-cx; vp.scrollTop=wy*z-cy; }
+    function fit(){ const r = vp.getBoundingClientRect(); z = Math.max(.15, Math.min(r.width/W, r.height/H, 1)); applyZoom(); vp.scrollLeft=0; vp.scrollTop=0; fitted = true; }
+    function centerOn(x, y, nz){ if (nz){ z = nz; applyZoom(); } const r = vp.getBoundingClientRect(); vp.scrollTo({left:x*z - r.width/2, top:y*z - r.height/2, behavior:'smooth'}); }
+    document.getElementById('zin').onclick = () => setZoom(z*1.25);
+    document.getElementById('zout').onclick = () => setZoom(z/1.25);
+    document.getElementById('zfit').onclick = fit;
+    vp.addEventListener('wheel', ev => { if (!(ev.ctrlKey||ev.metaKey)) return; ev.preventDefault(); const r = vp.getBoundingClientRect(); setZoom(z*Math.exp(-ev.deltaY*.0025), ev.clientX-r.left, ev.clientY-r.top); }, {passive:false});
+    let drag=null, moved=false;
+    vp.addEventListener('pointerdown', ev => { if (ev.pointerType!=='mouse'||ev.button!==0) return; drag={x:ev.clientX,y:ev.clientY,sl:vp.scrollLeft,st:vp.scrollTop}; moved=false; });
+    window.addEventListener('pointermove', ev => { if(!drag) return; const dx=ev.clientX-drag.x, dy=ev.clientY-drag.y; if(!moved && Math.hypot(dx,dy)>4){moved=true;vp.classList.add('dragging');} if(moved){vp.scrollLeft=drag.sl-dx;vp.scrollTop=drag.st-dy;} });
+    window.addEventListener('pointerup', () => { drag=null; vp.classList.remove('dragging'); });
+    vp.addEventListener('scroll', () => requestAnimationFrame(drawMini));
+    // щипок на холсте (телефон/планшет): зум вокруг точки между пальцами
+    { let p = null; const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+      vp.addEventListener('touchstart', ev => { if (ev.touches.length===2) p = {d: dist(ev.touches), z}; }, {passive:true});
+      vp.addEventListener('touchmove', ev => { if (!p || ev.touches.length!==2) return; ev.preventDefault(); const r = vp.getBoundingClientRect(); setZoom(p.z * dist(ev.touches) / p.d, (ev.touches[0].clientX+ev.touches[1].clientX)/2 - r.left, (ev.touches[0].clientY+ev.touches[1].clientY)/2 - r.top); }, {passive:false});
+      vp.addEventListener('touchend', ev => { if (ev.touches.length < 2) p = null; }, {passive:true}); }
+    window.__mapZoom = () => z;
+    // --- minimap
+    const mini = document.getElementById('mini'), miniC = document.getElementById('miniC'), mctx = miniC.getContext('2d');
+    function drawMini(){ if (wrap.hidden || mini.classList.contains('min')) return;
+      const Wc = miniC.width, s = Wc/W, Hc = Math.round(H*s); if (miniC.height!==Hc) miniC.height = Hc;
+      mctx.clearRect(0,0,Wc,Hc); mctx.fillStyle='#F3F4F7'; mctx.fillRect(0,0,Wc,Hc);
+      const cs = getComputedStyle(document.documentElement);
+      D.nodes.forEach(n => { const p = pos[n.id], el = cards[n.id]; mctx.globalAlpha = cv.classList.contains('dim') && !el.classList.contains('hl') ? .2 : 1;
+        mctx.fillStyle = cs.getPropertyValue('--d-'+LANE[n.lane].dept).trim(); mctx.fillRect(p.x*s, p.y*s, Math.max(3,CW*s), Math.max(2,CH*s)); });
+      mctx.globalAlpha = 1; mctx.strokeStyle = cs.getPropertyValue('--main').trim(); mctx.lineWidth = 2;
+      mctx.strokeRect(vp.scrollLeft/z*s, vp.scrollTop/z*s, vp.clientWidth/z*s, vp.clientHeight/z*s); }
+    miniC.addEventListener('click', ev => { const r = miniC.getBoundingClientRect(), s = r.width/W; centerOn((ev.clientX-r.left)/s, (ev.clientY-r.top)/s); });
+    document.getElementById('svcT').onchange = ev => cv.classList.toggle('nosvc', !ev.target.checked);
+    document.getElementById('miniBtn').onclick = () => { const m = mini.classList.toggle('min'); document.getElementById('miniBtn').textContent = m?'+':'−'; drawMini(); };
+    // --- api
+    function highlight(set, sel){
+      cv.classList.toggle('dim', !!set);
+      Object.entries(cards).forEach(([id,el]) => { el.classList.toggle('hl', !!set && set.has(id)); el.classList.toggle('sel', id===sel); });
+      edgeEls.forEach(({p,lab,e}) => { const h = !!sel && (e.f===sel||e.t===sel); p.classList.toggle('hl',h); p.setAttribute('marker-end', h?'url(#gah)':(p.classList.contains('svc')?'url(#gas)':'url(#ga)')); lab && lab.classList.toggle('hl',h); });
+      Object.entries(laneEls).forEach(([l,el]) => el.classList.toggle('hl', !set || [...set].some(id => NODE[id]?.lane===l)));
+      cv.dataset.mode = mode || '';
+      drawMini();
+    }
+    let hovT; vp.addEventListener('pointerover', ev => { const c = ev.target.closest('.gc'); clearTimeout(hovT); if (!c){ hovT = setTimeout(() => setHov(null), 80); return; } setHov(c.dataset.id); });
+    vp.addEventListener('pointerleave', () => setHov(null));
+    function setHov(id){ edgeEls.forEach(({p,lab,e}) => { const h = !!id && (e.f===id||e.t===id); p.classList.toggle('hov',h); lab && lab.classList.toggle('hov',h); }); }
+    function focus(id){ const p = pos[id]; centerOn(p.cx, p.cy, Math.max(z, .85)); const c = cards[id]; c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
+    function centerLane(lane){ const f = byLane[lane][0], p = pos[f.id]; centerOn(p.cx, p.y + Math.min(H, byLane[lane].length*ROW)/2 - 40, Math.max(z, .6)); }
+    function onShow(){ if (!fitted){ fitted = true; z = .7; applyZoom(); const p = pos[byLane[FIRST][0].id]; vp.scrollLeft = Math.max(0, (p.x-120)*z); vp.scrollTop = 0; drawMini(); } else applyZoom(); }
+    let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (!wrap.hidden) drawMini(); }, 120); });
+    return {el: wrap, vp, cv, cards, laneEls, highlight, focus, centerLane, onShow, fit, refresh: drawMini, isMoved: () => moved};
+  })();
+
+
+
+  // ================= путь клиента =================
+  let P = D.paths[0], MAIN = [], PN = [], PB = {}, MIDX = {};
+  D.paths.forEach(S => [...S.main, ...S.branches].forEach(n => { n.lane = NODE[n.ref].lane; }));
+  const pathEl = document.getElementById('path'), pathWrap = document.getElementById('pathv'), over = document.getElementById('over');
+  const pcards = {};
+  function pcHTML(n){
+    const R = NODE[n.ref], L = LANE[n.lane];
+    const num = n.br ? '' : `<span class="num">${MIDX[n.id]+1}</span>`;
+    const iconKey = n.id===MAIN[0] ? 'start' : n.fork ? 'fork' : L.dept;
+    const opts = n.opts ? `<ol class="opts">${n.opts.map((o,i) => `<li><button type="button" class="opt ${o.kind}" data-go="${o.go}"><b>${i+1}</b><span>${esc(o.l)}</span><em>${o.kind==='next'?'дальше ↓':o.kind==='branch'?'ветка →':esc(o.hint||'')}</em></button></li>`).join('')}</ol>` : '';
+    const from = n.br ? `<div class="bfrom">из шага <b>${MIDX[n.br]+1}</b> · ${esc(n.cond)}</div>` : '';
+    const ret = n.ret ? `<button type="button" class="ret" data-go="${n.ret.to}">↩ к шагу ${MIDX[n.ret.to]+1} · ${esc(n.ret.l)}</button>` : '';
+    const badge = n.id===MAIN[0] ? `<span class="badge">Старт</span>` : '';
+    return `${badge}<div class="hd">${ico(iconKey)}<span class="tg">${n.fork?'Развилка · ':''}${esc(L.dlabel)}</span>${num}</div>
+      <div class="bd">${from}<div class="tt">${esc(n.t)}</div><div class="tx">${esc(n.x)}</div>${opts}<div class="ft">${crmChip(R)}${autoChip(R)}${ret}</div></div>`;
+  }
+  function mkCard(n){
+    const b = document.createElement('div'); b.className = `pc k-said ${n.br?'br':'main'} ${n.fork?'fork':''} ${n.id===MAIN[0]?'first':''} ${n.id===MAIN[MAIN.length-1]?'last':''}`;
+    b.dataset.id = n.id; b.id = 'pc-'+n.id; b.style.setProperty('--h', hue(n.lane)); b.tabIndex = 0; b.setAttribute('role','button');
+    b.setAttribute('aria-label', `${n.t}. ${LANE[n.lane].dlabel}`);
+    b.innerHTML = pcHTML(n); pcards[n.id] = b; return b;
+  }
+  const scnEl = document.getElementById('scn'), olabels = [];
+  scnEl.innerHTML = D.paths.map((S,i) => `<button type="button" data-s="${i}" aria-pressed="false">${esc(S.name)}<span>${S.main.length}</span></button>`).join('');
+  function renderPath(k){
+    scnCur = k; P = D.paths[k]; MAIN = P.main.map(n => n.id); PN = [...P.main, ...P.branches];
+    PB = Object.fromEntries(PN.map(n => [n.id, n])); MIDX = Object.fromEntries(MAIN.map((id,i) => [id, i]));
+    Object.keys(pcards).forEach(id => delete pcards[id]); pathEl.innerHTML = ''; over.innerHTML = ''; olabels.splice(0).forEach(l => l.remove());
+    scnEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.s===k)));
+    document.getElementById('scnWho').textContent = P.who;
+  MAIN.forEach((id, i) => {
+    const n = PB[id], ph = P.phases.find(p => p.at===id);
+    if (ph){ const h = document.createElement('div'); h.className='phase'; h.innerHTML = `${esc(ph.n)}<span>${esc(ph.s)}</span>`; pathEl.appendChild(h); }
+    const row = document.createElement('div'); row.className='prow'; row.dataset.row = id;
+    const mcol = document.createElement('div'); mcol.className='mcol';
+    if (i===0){ const s = document.createElement('div'); s.className='startlbl'; s.textContent='Начало пути клиента'; mcol.appendChild(s); }
+    mcol.appendChild(mkCard(n));
+    if (i < MAIN.length-1){ const c = document.createElement('div'); c.className='conn'; if (P.conn[id]) c.innerHTML = `<span class="cl">${esc(P.conn[id])}</span>`; mcol.appendChild(c); }
+    else { const e = document.createElement('div'); e.className='endlbl'; e.innerHTML = P.end; mcol.appendChild(e); }
+    const bcol = document.createElement('div'); bcol.className='bcol';
+    PN.filter(b => b.br===id).forEach(b => bcol.appendChild(mkCard(b)));
+    row.append(mcol, bcol); pathEl.appendChild(row);
+  });
+    requestAnimationFrame(drawOver);
+  }
+  scnEl.addEventListener('click', ev => { const b = ev.target.closest('[data-s]'); if (!b) return; ev.stopPropagation(); selP = null; drawer.hidden = true; document.getElementById('dbg').hidden = true; renderPath(+b.dataset.s); applyHighlight(); document.getElementById('scroll').scrollTop = 0; });
+  function applyOverHl(){
+    over.querySelectorAll('.ed').forEach(p => { const h = !!selP && (p.dataset.f===selP || p.dataset.t===selP); p.classList.toggle('hl', h); p.setAttribute('marker-end', h?'url(#oah)':'url(#oa)'); });
+    olabels.forEach(l => l.classList.toggle('hl', !!selP && (l.dataset.f===selP || l.dataset.t===selP)));
+  }
+  function drawOver(){
+    if (document.getElementById('scroll').hidden || window.innerWidth <= 760) return;
+    over.innerHTML = `<defs><marker id="oa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0 1 L9 5 L0 9 z"/></marker>
+      <marker id="oah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mkh" d="M0 1 L9 5 L0 9 z"/></marker></defs>`;
+    olabels.splice(0).forEach(l => l.remove());
+    const W = pathWrap.getBoundingClientRect();
+    const R = el => { const r = el.getBoundingClientRect(); return {l:r.left-W.left, t:r.top-W.top, r:r.right-W.left, b:r.bottom-W.top, cx:(r.left+r.right)/2-W.left, cy:(r.top+r.bottom)/2-W.top}; };
+    over.setAttribute('viewBox', `0 0 ${pathWrap.offsetWidth} ${pathWrap.offsetHeight}`);
+    const add = (d, {dash, f, t, label, lx, ly}) => {
+      const p = document.createElementNS(SVGNS,'path'); p.setAttribute('d', d); p.setAttribute('class', 'ed'+(dash?' dash':'')); p.setAttribute('marker-end','url(#oa)');
+      p.dataset.f = f; p.dataset.t = t; over.appendChild(p);
+      if (label){ const l = document.createElement('div'); l.className='olabel'; l.textContent=label; l.style.left=lx+'px'; l.style.top=ly+'px'; l.dataset.f=f; l.dataset.t=t; pathWrap.appendChild(l); olabels.push(l); }
+    };
+    const gutL = R(pcards[MAIN[0]]).r;
+    let gutR = Infinity; P.branches.forEach(n => { gutR = Math.min(gutR, R(pcards[n.id]).l); });
+    const gx = isFinite(gutR) ? (gutL + gutR)/2 : gutL + 40;
+    P.branches.forEach(n => {
+      const src = pcards[n.br], dst = pcards[n.id];
+      const opt = src.querySelector(`.opt[data-go="${n.id}"]`);
+      const s = opt ? R(opt) : R(src), d = R(dst), sx = R(src).r;
+      add(`M${sx} ${s.cy} H${gx} V${d.cy} H${d.l}`, {f:n.br, t:n.id});
+    });
+    let k = 0;
+    P.branches.filter(n => n.ret).forEach(n => {
+      const s = R(pcards[n.id]), d = R(pcards[n.ret.to]);
+      const cx = gx + (k%2 ? 18 : -18); k++;
+      const sy = s.b - 16, ty = d.b - 14;
+      const ly = Math.abs(ty - sy) < 70 ? (sy+ty)/2 : sy + Math.sign(ty - sy) * 34;
+      add(`M${s.l} ${sy} H${cx} V${ty} H${d.r}`, {dash:1, f:n.id, t:n.ret.to, label:n.ret.l, lx:cx, ly});
+    });
+    const [lf, lt, ll0] = P.loop, a = R(pcards[lf]), st = R(pcards[lt]), lx = 16;
+    if (lf===lt){ applyOverHl(); return; }
+    add(`M${a.cx} ${a.b} V${a.b+26} H${lx} V${st.cy} H${st.l}`, {dash:1, f:lf, t:lt});
+    const ll = document.createElement('div'); ll.className='olabel'; ll.textContent=ll0; ll.style.left=lx+'px'; ll.style.top=((a.b+st.cy)/2)+'px'; ll.style.transform='translate(-50%,-50%) rotate(-90deg)'; ll.dataset.f=lf; ll.dataset.t=lt; pathWrap.appendChild(ll); olabels.push(ll);
+    applyOverHl();
+  }
+  let roT; const ro = new ResizeObserver(() => { clearTimeout(roT); roT = setTimeout(drawOver, 60); }); ro.observe(pathEl); ro.observe(pathWrap);
+  document.fonts?.ready.then(drawOver);
+
+  // ================= state =================
+  let view = 'path', sel = null, selP = null, laneSel = null, deptSel = null, scnMap = null, scnCur = 0;
+  const drawer = document.getElementById('drawer'), rail = document.getElementById('rail');
+  function applyHighlight(){
+    if (view==='path'){
+      Object.entries(pcards).forEach(([id,c]) => { c.classList.toggle('sel', id===selP); c.classList.toggle('hl', !!mode && MODES[mode].f(NODE[PB[id].ref])); });
+      pathEl.classList.toggle('dim', !!mode); applyOverHl();
+      document.getElementById('clrF').hidden = !mode; return;
+    }
+    let set = null;
+    if (sel) set = new Set([sel, ...(outE[sel]||[]).map(e=>e.t), ...(inE[sel]||[]).map(e=>e.f)]);
+    else if (scnMap!==null){ const S = D.paths[scnMap]; set = new Set([...S.main, ...S.branches].map(n => n.ref).filter(id => !mode || MODES[mode].f(NODE[id]))); }
+    else if (laneSel || deptSel || mode)
+      set = new Set(D.nodes.filter(n => (!laneSel || n.lane===laneSel) && (!deptSel || LANE[n.lane].dept===deptSel) && (!mode || MODES[mode].f(n))).map(n => n.id));
+    F.highlight(set, sel);
+    document.getElementById('clrF').hidden = !(mode || laneSel || deptSel || scnMap!==null);
+  }
+
+  // ================= detail panel =================
+  function openDrawer(id){
+    const n = NODE[id], L = LANE[n.lane];
+    drawer.style.setProperty('--h', hue(n.lane));
+    drawer.classList.toggle('mode-auto', mode==='auto');
+    const item = (e, other) => { const o = NODE[other]; return `<li><button type="button" data-go="${o.id}" style="--h:${hue(o.lane)}"><i></i><span class="t">${esc(o.title)}</span><span class="s">${esc(LANE[o.lane].dlabel)} · ${esc(LANE[o.lane].label)}${e.l?` · ${esc(e.l)}`:''}</span></button></li>`; };
+    const ins = (inE[id]||[]).map(e => item(e, e.f)).join(''), outs = (outE[id]||[]).map(e => item(e, e.t)).join('');
+    const subs = n.subs.map(s => `<li><b>${esc(s.t)}</b><p>${esc(s.x)}</p>${s.h?`<div class="how">${BOLT}<span>${esc(s.h)}</span></div>`:''}</li>`).join('');
+    drawer.innerHTML = `
+      <div class="hdl"></div>
+      <div class="dh">
+        <div class="row"><span class="ddept"><i></i>${esc(L.dlabel)} · ${esc(L.label)}</span><button type="button" class="x" id="dx" aria-label="Закрыть">×</button></div>
+        <h2>${esc(n.title)}</h2>
+        <div class="tags">${KIND[n.kind]?`<span class="tag ${n.kind}">${KIND[n.kind].n}</span>`:''}${n.crm===true?'<span class="tag crm">Уже в 1С</span>':n.crm===false?'<span class="tag nocrm">Делается вручную</span>':''}${n.ak==='auto'?`<span class="tag auto">${BOLT}Можно автоматизировать</span>`:'<span class="tag help">Решает человек · система помогает</span>'}</div>
+      </div>
+      <div class="db">
+        <p>${esc(n.detail)}</p>
+        ${n.crmNote?`<div class="box dark"><span class="bt">Как сейчас</span><p>${esc(n.crmNote)}</p></div>`:''}
+        <div class="box blue"><span class="bt">${n.ak==='auto'?'Что можно автоматизировать':'Чем поможет система'}</span><p>${esc(n.auto)}</p></div>
+        <div><h4>Шаги · ${n.subs.length}</h4><ol class="subs">${subs}</ol></div>
+        <div><h4>Откуда приходит</h4>${ins?`<ul>${ins}</ul>`:'<div class="none">Начало цепочки</div>'}</div>
+        <div><h4>Куда передаёт</h4>${outs?`<ul>${outs}</ul>`:'<div class="none">Конечный процесс</div>'}</div>
+        <div class="acts">${view==='path'?`<button type="button" class="abtn" data-go="${n.id}">Показать на всей карте</button>`:''}<button type="button" class="abtn" id="dcopy">Скопировать ссылку на процесс</button></div>
+        <p style="color:var(--faint);font-size:12px">${esc(L.dlabel)} · ${esc(L.label)}${n.owner?` · ведёт: ${esc(n.owner)}`:''}</p>
+      </div>`;
+    drawer.hidden = false;
+    drawer.querySelector('#dx').onclick = () => select(null);
+    drawer.querySelector('#dcopy').onclick = () => copyLink(id);
+    drawer.querySelectorAll('[data-go]').forEach(b => b.onclick = () => focusCard(b.dataset.go));
+  }
+  function copyLink(id){
+    const url = location.href.split('#')[0] + '#' + id;
+    const done = () => toast('Ссылка скопирована');
+    const fallback = () => { const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch(e){ toast(url); } ta.remove(); };
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(done, fallback); else fallback();
+  }
+  let toastT; function toast(msg){ let t = document.getElementById('toast'); if (!t){ t = document.createElement('div'); t.id='toast'; t.className='toast'; document.body.appendChild(t); } t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 1800); }
+
+  function select(id, {silent}={}){
+    if (view==='path'){ selP = null; sel = null; drawer.hidden = true; document.getElementById('dbg').hidden = true; applyHighlight(); return; }
+    sel = id;
+    document.getElementById('dbg').hidden = !id; drawer.style.transform = '';
+    if (id){ openDrawer(id); if (!silent) history.replaceState(null, '', '#' + id); }
+    else { drawer.hidden = true; if (!silent && location.hash) history.replaceState(null, '', location.pathname + location.search); }
+    applyHighlight();
+    if (view==='full') requestAnimationFrame(F.refresh);
+  }
+  function focusCard(id){ if (!F.cards[id]) return; setView('full'); select(id); requestAnimationFrame(() => F.focus(id)); }
+
+  // телефон: шторка закрывается свайпом вниз
+  document.getElementById('dbg').onclick = () => select(null);
+  { let sw = null;
+    drawer.addEventListener('touchstart', ev => { const hd = ev.target.closest('.dh,.hdl'); if (!hd || ev.touches.length!==1) return; sw = {y: ev.touches[0].clientY, dy: 0}; drawer.classList.add('swiping'); }, {passive:true});
+    drawer.addEventListener('touchmove', ev => { if (!sw) return; sw.dy = Math.max(0, ev.touches[0].clientY - sw.y); drawer.style.transform = `translateY(${sw.dy}px)`; }, {passive:true});
+    drawer.addEventListener('touchend', () => { if (!sw) return; const dy = sw.dy; sw = null; drawer.classList.remove('swiping'); if (dy > 90) select(null); else drawer.style.transform = ''; });
+  }
+  F.vp.addEventListener('click', ev => {
+    if (F.isMoved()) return;
+    const c = ev.target.closest('.gc'); if (c) select(sel===c.dataset.id ? null : c.dataset.id); else if (sel) select(null);
+  });
+  F.vp.addEventListener('keydown', ev => { const c = ev.target.closest('.gc'); if (c && ev.target===c && (ev.key==='Enter'||ev.key===' ')){ ev.preventDefault(); select(sel===c.dataset.id?null:c.dataset.id); } });
+  const tabP = document.getElementById('tab-path'), tabF = document.getElementById('tab-full'), scrollEl = document.getElementById('scroll'), gw = document.getElementById('gwrap');
+  function setView(v){
+    if (v===view) return;
+    selP = null; sel = null; drawer.hidden = true; document.getElementById('dbg').hidden = true; view = v;
+    scrollEl.hidden = v!=='path'; gw.hidden = v!=='full';
+    tabP.setAttribute('aria-selected', v==='path'); tabF.setAttribute('aria-selected', v==='full');
+    applyHighlight();
+    if (v==='path') requestAnimationFrame(drawOver); else F.onShow();
+  }
+  // сценарий клиента на всей карте: подсветка шагов и номера
+  const scnMapEl = document.getElementById('scnMap');
+  scnMapEl.insertAdjacentHTML('beforeend', D.paths.map((S,i) => `<button type="button" data-s="${i}" aria-pressed="false">${esc(S.name)}</button>`).join(''));
+  function setScnMap(k){
+    scnMap = k; sel = null; drawer.hidden = true; laneSel = null; deptSel = null; markRail();
+    scnMapEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(k!==null && +b.dataset.s===k)));
+    document.querySelectorAll('.gc .stepn').forEach(x => x.remove());
+    const cv = document.getElementById('cv'); if (k===null) delete cv.dataset.scn; else cv.dataset.scn = k;
+    if (k!==null){
+      const S = D.paths[k], num = {};
+      S.main.forEach((m,i) => (num[m.ref] ??= []).push(i+1));
+      Object.entries(num).forEach(([id, a]) => { const c = F.cards[id]; if (c) c.insertAdjacentHTML('beforeend', `<span class="stepn">${a.join(' · ')}</span>`); });
+      S.branches.forEach(b => { const c = F.cards[b.ref]; if (c && !num[b.ref] && !c.querySelector('.stepn')) c.insertAdjacentHTML('beforeend', `<span class="stepn br">ветка</span>`); });
+    }
+    applyHighlight();
+    if (k!==null) requestAnimationFrame(() => F.fit());
+  }
+  scnMapEl.addEventListener('click', ev => { const b = ev.target.closest('[data-s]'); if (b) setScnMap(scnMap===+b.dataset.s ? null : +b.dataset.s); });
+  document.getElementById('toMap').onclick = ev => { ev.stopPropagation(); const k = scnCur; setView('full'); setScnMap(k); };
+  tabP.onclick = () => setView('path'); tabF.onclick = () => { if (view==='full') F.fit(); else setView('full'); };
+  function goPath(id){ const c = pcards[id]; if (!c) return; c.scrollIntoView({behavior:'smooth', block:'center'}); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
+  pathWrap.addEventListener('click', ev => {
+    const g = ev.target.closest('[data-go]'); if (g){ ev.stopPropagation(); goPath(g.dataset.go); return; }
+    const c = ev.target.closest('.pc');
+    if (c && selP!==c.dataset.id){ selP = c.dataset.id; openDrawer(PB[selP].ref); document.getElementById('dbg').hidden = false; applyHighlight(); }
+    else if (selP) select(null);
+  });
+  pathWrap.addEventListener('keydown', ev => { const c = ev.target.closest('.pc'); if (c && ev.target===c && (ev.key==='Enter'||ev.key===' ')){ ev.preventDefault(); c.click(); } });
+  document.getElementById('gptBtn').onclick = () => {
+    const txt = document.getElementById('cg-gpt').textContent, done = () => toast('Скопировано. Вставьте в ChatGPT');
+    const fallback = () => { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch(e){ toast('Не получилось скопировать'); } ta.remove(); };
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(done, fallback); else fallback();
+  };
+
+  // ================= rail: отделы → подотделы =================
+  let railPref = null; try { railPref = localStorage.getItem('cg.rail'); } catch(e){}
+  function applyRail(){ const show = railPref!=='0'; document.querySelector('.main').classList.toggle('norail', !show); rail.classList.toggle('min', !show); if (view==='full') requestAnimationFrame(F.refresh); else { requestAnimationFrame(drawOver); setTimeout(drawOver, 280); } }
+  function renderRail(){
+    rail.innerHTML = `<div class="rail-h"><span class="rail-t">Отделы</span><button type="button" class="rail-x" aria-label="Свернуть панель"><svg viewBox="0 0 14 14"><path d="M8.5 3 4.5 7l4 4"/></svg></button></div>` +
+      D.depts.map(d => { const ls = D.lanes.filter(l => l.dept===d.id), c = D.nodes.filter(n => LANE[n.lane].dept===d.id).length;
+        return `<button type="button" class="dh3" data-dept="${d.id}" aria-pressed="false" style="--h:var(--d-${d.id})" title="${esc(d.label)}${d.owner?' · '+esc(d.owner):''}"><i></i><span>${esc(d.label)}</span><em>${c}</em></button>` +
+          ls.map(l => { const k = D.nodes.filter(n => n.lane===l.id).length;
+            return `<button type="button" class="it sub" data-lane="${l.id}" aria-pressed="false" title="${esc(l.label)}${l.owner?' · '+esc(l.owner):''}" style="--h:var(--d-${d.id})"><span class="ri">${ico(d.id)}</span><span class="nm">${esc(l.label)}</span><span class="ct">${k}</span><span class="ow">${esc(l.owner)}</span></button>`; }).join(''); }).join('');
+  }
+  function markRail(){
+    rail.querySelectorAll('[data-lane]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lane===laneSel));
+    rail.querySelectorAll('[data-dept]').forEach(b => b.setAttribute('aria-pressed', b.dataset.dept===deptSel));
+  }
+  rail.addEventListener('click', ev => {
+    if (ev.target.closest('[data-dept],[data-lane]')) setView('full');
+    if (ev.target.closest('.rail-x')){ railPref = rail.classList.contains('min') ? '1' : '0'; try { localStorage.setItem('cg.rail', railPref); } catch(e){} applyRail(); return; }
+    const dh = ev.target.closest('[data-dept]');
+    if (dh){ const id = dh.dataset.dept; sel = null; drawer.hidden = true; laneSel = null; deptSel = deptSel===id ? null : id; markRail(); applyHighlight();
+      if (deptSel) F.centerLane(D.lanes.find(l => l.dept===id).id); return; }
+    const b = ev.target.closest('[data-lane]'); if (!b) return;
+    const id = b.dataset.lane; deptSel = null;
+    if (laneSel===id){ laneSel=null; markRail(); applyHighlight(); return; }
+    sel=null; drawer.hidden=true; laneSel=id; markRail(); applyHighlight(); F.centerLane(id);
+  });
+
+  // ================= режимы: CRM / вне CRM / автоматизация =================
+  const filters = document.getElementById('filters'), note = document.getElementById('note');
+  const MK = {crm:'<i class="mk crm"></i>', nocrm:'<i class="mk nocrm"></i>', auto:`<i class="mk auto">${BOLT}</i>`};
+  filters.innerHTML = Object.keys(MODES).map(k => `<button type="button" class="chip mode" data-m="${k}" aria-pressed="false">${MK[k]}${MODES[k].n}<span class="n">${cnt(k)}</span></button>`).join('');
+  const NOTE = {
+    '': `Карта собрана по итогам встречи. <b>${N} процессов</b> в ${D.depts.length} отделах. Нажмите на любой, чтобы увидеть, как он устроен сейчас и что можно упростить.`,
+    crm: `<b>${cnt('crm')} из ${N}</b> процессов уже ведутся в 1С: заказы, счета, статистика продаж.`,
+    nocrm: `<b>${cnt('nocrm')} из ${N}</b> процессов делаются вручную: в Excel, в мессенджерах или держатся на опыте сотрудника.`,
+    auto: `<b>${cnt('auto')} из ${N}</b> процессов можно автоматизировать. В остальных решает человек, а система собирает данные и подсказывает.`
+  };
+
+  const bar = document.getElementById('bar'), stBtn = document.getElementById('stBtn'), stLbl = document.getElementById('stLbl');
+  const stOpen = o => { bar.classList.toggle('open', o); stBtn.setAttribute('aria-expanded', String(o)); };
+  function setMode(m){
+    mode = m;
+    filters.querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', x.dataset.m===mode));
+    stLbl.innerHTML = mode ? `${MK[mode]} ${MODES[mode].n} <span class="n">${cnt(mode)}</span>` : 'Показать: всё';
+    note.innerHTML = NOTE[mode||''];
+    if (sel || selP) select(null); else applyHighlight();
+  }
+  stBtn.onclick = () => stOpen(!bar.classList.contains('open'));
+  document.addEventListener('click', ev => { if (bar.classList.contains('open') && !bar.contains(ev.target)) stOpen(false); });
+  filters.addEventListener('click', ev => { const b = ev.target.closest('[data-m]'); if (!b) return; setMode(mode===b.dataset.m ? null : b.dataset.m); stOpen(false); });
+  document.getElementById('clrF').onclick = () => { laneSel=null; deptSel=null; markRail(); if (scnMap!==null) setScnMap(null); setMode(null); };
+
+  // ================= legend =================
+  const legBtn = document.getElementById('legBtn'), legPop = document.getElementById('legPop');
+  document.getElementById('legDeps').innerHTML = D.depts.map(d => `<li style="--h:var(--d-${d.id})"><i class="sw"></i>${esc(d.label)}</li>`).join('');
+  legBtn.onclick = () => { const o = legPop.hidden; legPop.hidden = !o; legBtn.setAttribute('aria-expanded', o); };
+  document.addEventListener('click', ev => { if (!legPop.hidden && !ev.target.closest('.legwrap')){ legPop.hidden = true; legBtn.setAttribute('aria-expanded','false'); } });
+
+  // ================= поиск =================
+  const sheet = document.getElementById('sheet'), q = document.getElementById('q'), list = document.getElementById('list'), sCount = document.getElementById('sCount'), sDept = document.getElementById('sDept');
+  let hits = [], act = 0, deptF = null, lastFocus = null;
+  const hilite = (s, t) => { if (!t) return esc(s); const i = s.toLowerCase().indexOf(t); return i<0 ? esc(s) : esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+t.length))+'</mark>'+esc(s.slice(i+t.length)); };
+  sDept.innerHTML = `<button type="button" class="dchip" data-d="" aria-pressed="true">Все отделы</button>` + D.depts.map(d => `<button type="button" class="dchip" data-d="${d.id}" aria-pressed="false" style="--h:var(--d-${d.id})"><i></i>${esc(d.label)}</button>`).join('');
+  sDept.addEventListener('click', ev => { const b = ev.target.closest('.dchip'); if (!b) return; deptF = b.dataset.d || null;
+    sDept.querySelectorAll('.dchip').forEach(x => x.setAttribute('aria-pressed', (x.dataset.d||null)===deptF)); act=0; renderList(); });
+  function renderList(){
+    const t = q.value.trim().toLowerCase();
+    hits = D.lanes.flatMap(l => D.nodes.filter(n => n.lane===l.id && (!deptF || l.dept===deptF) && (!t || textOf(n).includes(t))));
+    act = Math.min(act, Math.max(0, hits.length-1));
+    sCount.textContent = t || deptF ? `Найдено: ${hits.length}` : '';
+    let cur = null, i = 0;
+    list.innerHTML = hits.length ? hits.map(n => {
+      const L = LANE[n.lane];
+      const head = n.lane!==cur ? (cur = n.lane, `<li class="lh" style="--h:${hue(n.lane)}"><i></i>${esc(L.dlabel)} · ${esc(L.label)}</li>`) : '';
+      const sub = t && !n.title.toLowerCase().includes(t) ? n.subs.find(s => (s.t+' '+s.x+' '+s.h).toLowerCase().includes(t)) : null;
+      const inDetail = t && !sub && !n.title.toLowerCase().includes(t) && n.detail.toLowerCase().includes(t);
+      return head + `<li><button type="button" class="step k-said ${i===act?'act':''}" data-node="${n.id}" data-i="${i++}" style="--h:${hue(n.lane)}">
+        <i></i><span class="st-t">${hilite(n.title,t)}${inDetail?` <span style="color:var(--faint)">· ${hilite(n.detail,t)}</span>`:''}${sub?` <span style="color:var(--faint)">· ${hilite(sub.t,t)}</span>`:''}</span>
+        <span class="st-w">${esc(n.owner)}</span><span class="st-tag">${[n.crm===true?'1С':n.crm===false?'вручную':'', n.ak==='auto'?'авто':''].filter(Boolean).join(' · ')}</span>
+      </button></li>`; }).join('') : `<li class="empty">Ничего не нашлось. Попробуйте: «заказ», «акция», «тендер», «остатки».</li>`;
+  }
+  function openSheet(){ lastFocus = document.activeElement; sheet.hidden = false; document.body.style.overflow='hidden'; renderList(); setTimeout(() => q.focus(), 0); }
+  function closeSheet(){ sheet.hidden = true; document.body.style.overflow=''; const f = lastFocus; setTimeout(() => f?.focus?.(), 0); }
+  function pick(id){ closeSheet(); setTimeout(() => focusCard(id), 20); }
+  document.getElementById('openAll').onclick = openSheet;
+  document.getElementById('sClose').onclick = closeSheet;
+  sheet.addEventListener('click', ev => { if (ev.target === sheet) closeSheet(); });
+  q.addEventListener('input', () => { act = 0; renderList(); list.scrollTop = 0; });
+  list.addEventListener('click', ev => { const b = ev.target.closest('[data-node]'); if (b) pick(b.dataset.node); });
+  q.addEventListener('keydown', ev => {
+    if (ev.key==='ArrowDown' || ev.key==='ArrowUp'){ ev.preventDefault(); act = Math.max(0, Math.min(hits.length-1, act + (ev.key==='ArrowDown'?1:-1)));
+      list.querySelectorAll('.step').forEach(b => b.classList.toggle('act', +b.dataset.i===act)); list.querySelector('.step.act')?.scrollIntoView({block:'nearest'}); }
+    else if (ev.key==='Enter'){ ev.preventDefault(); if (hits[act]) pick(hits[act].id); }
+  });
+  document.addEventListener('keydown', ev => {
+    if (!sheet.hidden){ if (ev.key==='Escape') closeSheet(); return; }
+    const typing = /input|textarea/i.test(document.activeElement?.tagName||'');
+    if ((ev.key==='/' && !typing) || (ev.key==='k' && (ev.metaKey||ev.ctrlKey))){ ev.preventDefault(); openSheet(); }
+    else if (ev.key==='Escape'){ if (!legPop.hidden){ legPop.hidden = true; legBtn.setAttribute('aria-expanded','false'); } else if (sel || selP) select(null); }
+  });
+
+  // ================= hash =================
+  function fromHash(){ const id = decodeURIComponent(location.hash.slice(1)); if (id && NODE[id]) focusCard(id); }
+  renderPath(0);
+  window.addEventListener('hashchange', fromHash);
+
+  renderRail(); applyRail(); setMode(null);
+  if (location.hash) setTimeout(fromHash, 80);
+})();
+</script>
+</body>
+</html>
