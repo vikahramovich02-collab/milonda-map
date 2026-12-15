@@ -54,3 +54,37 @@
   .qs__head { display: none; }
   .kb { grid-template-columns: 1fr 1fr; }
 }
+
+/* белая версия + фото с milonda.by */
+.stage { background: #F1F1F1; }
+.stage__bg { background: none; }
+.stage__bg::after { background: linear-gradient(180deg, rgba(255,255,255,.15), rgba(255,255,255,.55)); background-size: auto; }
+.stage__cap { color: var(--soft); }
+.now { background: #fff; border: 1px solid var(--line); color: var(--soft); }
+.now__head h2 { color: var(--ink); }
+.label--light { color: var(--acc); }
+.chain__step { background: var(--bg); border-color: var(--line); color: var(--soft); }
+.chain__step b { color: var(--ink); }
+.chain__step small { color: var(--faint); }
+.chain__step.is-src { background: var(--ink); border-color: var(--ink); color: rgba(255,255,255,.7); }
+.chain__step.is-src b { color: #fff; }
+.chain__step.is-src small { color: #8DB8FF; }
+.facts { border-top-color: var(--line); }
+.facts li + li { border-left-color: var(--line); }
+.facts b, .facts span { color: var(--ink); }
+.facts li:last-child b { color: var(--red); }
+.cta { background: #fff; border: 1px solid var(--line); }
+.cta__text { color: var(--soft); }
+.cta h2 { color: var(--ink); }
+.cta .btn--white { background: var(--red); color: #fff; }
+.cta .link--light { color: var(--ink); }
+.cta img { object-position: center 20%; }
+.gal { display: grid; grid-template-columns: 1.6fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; height: clamp(420px, 44vw, 640px); }
+.gal figure { position: relative; margin: 0; border-radius: 28px; overflow: hidden; background: #eee; }
+.gal__big { grid-row: 1 / 3; }
+.gal img { width: 100%; height: 100%; object-fit: cover; }
+.gal figcaption { position: absolute; left: 20px; bottom: 18px; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.92); color: var(--ink); font-size: 14px; font-weight: 500; }
+@media (max-width: 860px) { .gal { grid-template-columns: 1fr; grid-template-rows: none; height: auto; } .gal__big { grid-row: auto; } .gal figure { height: 260px; border-radius: 20px; } }
+.now .chain li.chain__step { background: var(--bg); border-color: var(--line); color: var(--soft); }
+.now .chain li.chain__step.is-src { background: var(--ink); border-color: var(--ink); color: rgba(255,255,255,.7); }
+.gal__big img { object-position: 78% center; }
