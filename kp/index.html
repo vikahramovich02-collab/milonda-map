@@ -35,7 +35,7 @@
   <section class="zh hx">
     <div class="zh__mast">
       <nav class="zh__nav" data-r><a href="#now">Как сейчас</a><a href="#cabinet">Кабинет</a><a href="#scope">Состав</a><a href="../audit/">Карта процессов</a></nav>
-      <div class="zh__word" data-r><img src="logo.png" alt=""><span>МИЛОНДА</span></div>
+      <div class="zh__word" data-r><img src="logo.png" alt="Милонда"></div>
       <p class="zh__side" data-r>Помощник-технолог<br>в&nbsp;Telegram</p>
     </div>
     <div class="zh__wrap">
@@ -345,7 +345,6 @@ cab(document.getElementById("heroCab"), "q");
     bg.style.transform = "scale(" + (1.06 - Math.min(y / (h * 1.5), 1) * 0.06) + ")";
     var tx = document.querySelector(".zh__txt"); if (tx) { var tr = tx.getBoundingClientRect(), sr = st.getBoundingClientRect(); var ov = (tr.top + tr.height * 0.85 - sr.top) / Math.max(tr.height * 0.5, 1); tx.style.opacity = Math.max(0, Math.min(1, 1 - ov)); tx.style.pointerEvents = ov > .6 ? "none" : ""; }
     var r = st.getBoundingClientRect(), k = Math.min(Math.max((h - r.top) / h, 0), 1);
-    st.style.transform = "translate3d(0," + ((1 - k) * 80) + "px,0) scale(" + (0.94 + k * 0.06) + ")";
   }
   window.addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
   upd();

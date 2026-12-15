@@ -254,3 +254,19 @@ h2.dot span { color: #A3A3A3; }
 .zh .stage { margin-top: -20vh; }
 @media (max-width: 860px) { .zh__photo > img { object-position: 60% 30%; } .zh__photo::after { background: linear-gradient(180deg, rgba(40,6,16,.72), rgba(40,6,16,.15) 70%); } .zh .stage { margin-top: -16svh; } }
 @media (max-width: 860px) { .zh__photo > img { object-position: 74% 30%; } }
+
+/* главная: фото на весь экран, экран с прототипами накрывает его слайдом */
+.zh { padding: 0; }
+.zh__mast { padding: 18px clamp(16px, 3vw, 40px); align-items: center; }
+.zh__word img { width: clamp(64px, 6vw, 96px); }
+.zh__photo { top: 56px; height: calc(100vh - 56px); min-height: 0; }
+.zh__txt { left: clamp(20px, 5vw, 80px); top: clamp(32px, 7vh, 88px); }
+.zh__txt h1 { font-size: clamp(40px, 4.8vw, 76px); }
+.zh .stage { margin: 0; padding: clamp(40px, 6vw, 88px) clamp(16px, 4vw, 64px) clamp(32px, 4vw, 56px); min-height: calc(100vh - 56px); display: grid; align-content: center; background: #F7F7F7; border-radius: 36px 36px 0 0; box-shadow: 0 -30px 60px -20px rgba(20,4,10,.35); transform: none !important; overflow: hidden; }
+.gl { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 1px rgba(15,15,15,.07); }
+.zh .stage__cap { color: #8A8A8A; }
+@media (max-width: 860px) {
+  .zh__photo { top: 52px; height: calc(100svh - 52px); min-height: 0; }
+  .zh .stage { margin: 0; padding: 28px 12px 24px; border-radius: 24px 24px 0 0; min-height: 0; }
+  .zh__txt { top: 28px; }
+}
