@@ -185,7 +185,6 @@ svg.wires{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-
 <div class="app">
   <header class="top">
     <h1><span class="mlogo" aria-label="Mary"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="currentColor" d="M18.2598 0C27.9085 0 35.7305 7.82196 35.7305 17.4707C35.7304 27.1194 27.9085 34.9414 18.2598 34.9414C8.61109 34.9414 0.789124 27.1194 0.789062 17.4707C0.789062 7.82198 8.61105 3.12901e-05 18.2598 0ZM18.2559 3.17676C16.4135 3.1771 14.8162 6.48912 14.0234 11.335C13.247 7.77426 11.772 5.36925 10.0781 5.36914C7.57752 5.36914 5.5498 10.6098 5.5498 17.0742C5.54983 23.5386 7.57754 28.7793 10.0781 28.7793C11.628 28.7792 12.9944 26.7653 13.8105 23.6953C14.499 29.345 16.229 33.3531 18.2559 33.3535C19.9608 33.3535 21.4549 30.5174 22.2969 26.2539C23.1108 28.2413 24.3116 29.501 25.7236 29.5762C28.6256 29.7301 31.3166 24.826 31.7334 18.623C32.1501 12.42 30.1354 7.26647 27.2334 7.1123C25.4284 7.01655 23.7047 8.87701 22.5596 11.79C21.7943 6.69743 20.1554 3.17676 18.2559 3.17676Z"/></svg><b>mary</b></span><i></i>Аудит · Милонда</h1>
-    <div class="tabs" role="tablist"><button type="button" role="tab" id="tMap" aria-selected="true">Карта<span class="n" id="nMap"></span></button><button type="button" role="tab" id="tOv" aria-selected="false">Обзор компании</button></div>
     <span class="sp"></span>
   </header>
   <div class="bar" id="bar">
@@ -454,9 +453,6 @@ document.getElementById("zo").addEventListener("click", function () { zoomAt(1 /
 document.getElementById("zf").addEventListener("click", fit);
 document.getElementById("xa").addEventListener("click", function () { var any = stages().some(function (n) { return !open[n.id]; }); open = {}; if (any) stages().forEach(function (n) { open[n.id] = true; }); sel = null; render(); fit(); });
 document.getElementById("xf").addEventListener("click", function () { fr = !fr; if (!fr && sc && scen().frag) sc = null; if (sel && BY[sel].frag) sel = null; render(); fit(); });
-document.getElementById("tMap").addEventListener("click", function () { view(false); });
-document.getElementById("tOv").addEventListener("click", function () { view(true); });
-document.getElementById("nMap").textContent = D.nodes.filter(function (n) { return !n.stage && !n.frag; }).length;
 render(); start();
 </script>
 </body>
