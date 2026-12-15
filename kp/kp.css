@@ -88,3 +88,14 @@
 .now .chain li.chain__step { background: var(--bg); border-color: var(--line); color: var(--soft); }
 .now .chain li.chain__step.is-src { background: var(--ink); border-color: var(--ink); color: rgba(255,255,255,.7); }
 .gal__big img { object-position: 78% center; }
+
+/* без синего: чёрно-белая гамма */
+:root { --red: #0F0F0F; --red-ink: #3A3A3A; }
+.facts li:last-child b { color: var(--ink); }
+.plan--main small, .now .chain li.chain__step.is-src small, .chain__step.is-src small { color: rgba(255,255,255,.55); }
+.st-tech { background: #EDEDED; color: var(--ink); }
+.tgc__m.me { background: #E9E9E9; }
+.tgc__file i { background: var(--ink); }
+.chain .chain__link em { background: var(--ink); }
+.chain__link::before { border-top-color: #BDBDBD; }
+.chain__link::after { border-color: #BDBDBD; }
