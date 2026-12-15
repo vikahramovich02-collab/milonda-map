@@ -39,6 +39,8 @@ header.top h1 i{width:1px;height:22px;background:var(--border)}
 .scn .gl{align-self:center;padding:0 4px 0 8px;font-size:12px;color:var(--faint);pointer-events:none}.scn .gl:first-of-type{padding-left:6px}
 @media(max-width:700px){.lgd{display:none}}
 .main.np .drawer{display:none}
+.ptab{position:absolute;right:0;top:50%;z-index:6;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px;border:1px solid var(--border);border-right:0;border-radius:12px 0 0 12px;background:var(--surface);box-shadow:var(--pop);color:var(--fg);font:500 13px/1 inherit;font-family:inherit;cursor:pointer}
+.ptab b{font-size:18px;font-weight:500;line-height:1}.ptab span{writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.02em}.ptab:hover{background:var(--sunk)}
 .main:not(.np) .lgd{display:none}
 .wire.sp{stroke-width:3;stroke:#3B42E0}.wire.rt.sp{stroke:#1F9D6B;stroke-width:3}.wl.sp{color:var(--fg);font-weight:600;font-size:12px;box-shadow:0 0 0 1px var(--border)}
 .gc.spn{box-shadow:0 0 0 2px #3B42E0,var(--shadow)}.spl{position:absolute;z-index:4;display:flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;background:#3B42E0;color:#fff;font-size:12px;font-weight:500;white-space:nowrap}
@@ -234,7 +236,7 @@ svg.wires{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-
     <span class="sp"></span>
   </header>
   <div class="main">
-    <div class="stage" id="stage"><div class="scn" id="scn"></div><div class="zoom"><button type="button" id="zo" aria-label="Отдалить">−</button><span id="zv">100%</span><button type="button" id="zi" aria-label="Приблизить">+</button><button type="button" id="zf">По размеру</button><button type="button" id="xa">Раскрыть всё</button><button type="button" id="xz" class="zt"><svg viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>Автоматизация</button><button type="button" id="xh">Гипотезы</button><button type="button" id="xp">Панель</button></div><div class="lgd"><span><i></i>передача</span><span><i class="c"></i>условие</span><span><i class="hl"></i>предположение</span><span><i class="sp"></i>путь клиента</span><span><i class="rt"></i>цикл и возврат</span></div><div class="ow" id="ow" hidden></div><div class="canvas" id="cv"><svg class="wires" id="sv"><defs>
+    <div class="stage" id="stage"><div class="scn" id="scn"></div><div class="zoom"><button type="button" id="zo" aria-label="Отдалить">−</button><span id="zv">100%</span><button type="button" id="zi" aria-label="Приблизить">+</button><button type="button" id="zf">По размеру</button><button type="button" id="xa">Раскрыть всё</button><button type="button" id="xz" class="zt"><svg viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>Автоматизация</button><button type="button" id="xh">Гипотезы</button></div><button type="button" id="xp" class="ptab" aria-label="Показать панель"></button><div class="lgd"><span><i></i>передача</span><span><i class="c"></i>условие</span><span><i class="hl"></i>предположение</span><span><i class="sp"></i>путь клиента</span><span><i class="rt"></i>цикл и возврат</span></div><div class="ow" id="ow" hidden></div><div class="canvas" id="cv"><svg class="wires" id="sv"><defs>
       <marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#5961FF"/></marker>
       <marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#8B909A"/></marker>
       <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#D93A2B"/></marker>
@@ -398,7 +400,7 @@ stage.addEventListener("wheel", function (e) {
 }, { passive: false });
 (function () {
   var pts = {}, last = null, dist = 0;
-  stage.addEventListener("pointerdown", function (e) { if (e.target.closest(".zoom,.scn,.opw")) return; pts[e.pointerId] = [e.clientX, e.clientY]; last = [e.clientX, e.clientY]; moved = false; dist = 0; });
+  stage.addEventListener("pointerdown", function (e) { if (e.target.closest(".zoom,.scn,.opw,.ptab")) return; pts[e.pointerId] = [e.clientX, e.clientY]; last = [e.clientX, e.clientY]; moved = false; dist = 0; });
   window.addEventListener("pointermove", function (e) {
     if (!pts[e.pointerId]) return; var ids = Object.keys(pts);
     if (ids.length === 2) { var o = pts[ids[0] == e.pointerId ? ids[1] : ids[0]], d0 = Math.hypot(pts[e.pointerId][0] - o[0], pts[e.pointerId][1] - o[1]), d1 = Math.hypot(e.clientX - o[0], e.clientY - o[1]); if (d0 > 0) zoomAt(d1 / d0, (e.clientX + o[0]) / 2, (e.clientY + o[1]) / 2); pts[e.pointerId] = [e.clientX, e.clientY]; moved = true; return; }
@@ -516,7 +518,7 @@ function render() {
   document.getElementById("xa").textContent = stages().every(function (n) { return open[n.id]; }) ? "Свернуть всё" : "Раскрыть всё";
   var c = document.getElementById("xh"); c.textContent = "Гипотезы"; c.classList.toggle("on", hy);
   var z = document.getElementById("xz"); z.classList.toggle("on", zm);
-  var p = document.getElementById("xp"); p.textContent = pn ? "Скрыть панель" : "Панель"; p.classList.toggle("on", pn);
+  var p = document.getElementById("xp"); p.innerHTML = pn ? "<b>›</b>" : "<b>‹</b><span>Панель</span>"; p.setAttribute("aria-label", pn ? "Скрыть панель" : "Показать панель"); p.classList.toggle("on", pn);
 }
 function showOps(id) { opw = id; ops1 = null; opsWin(); }
 function openTo(i) { anc(i).forEach(function (a) { open[a] = true; }); }
@@ -533,7 +535,7 @@ cv.addEventListener("click", function (e) {
   if (x && x.tagName === "BUTTON") { open[x.dataset.x] = false; stages().forEach(function (s) { if (anc(s.id).indexOf(x.dataset.x) >= 0) open[s.id] = false; }); sel = null; render(); return; }
   var n = e.target.closest(".gc"); sel = n ? (sel === n.dataset.id ? null : n.dataset.id) : null; if (sel) pn = true; render();
 });
-stage.addEventListener("click", function (e) { if (moved || e.target.closest(".gc,.grp,.zoom,.scn,.ow,.lgd")) return; if (sel) { sel = null; render(); } });
+stage.addEventListener("click", function (e) { if (moved || e.target.closest(".gc,.grp,.zoom,.scn,.ow,.lgd,.ptab")) return; if (sel) { sel = null; render(); } });
 side.addEventListener("click", function (e) {
   if (e.target.closest("[data-dx]")) { pn = false; render(); return; }
   var o = e.target.closest("[data-ops]"); if (o) { showOps(o.dataset.ops); return; }
