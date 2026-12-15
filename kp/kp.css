@@ -270,3 +270,9 @@ h2.dot span { color: #A3A3A3; }
   .zh .stage { margin: 0; padding: 28px 12px 24px; border-radius: 24px 24px 0 0; min-height: 0; }
   .zh__txt { top: 28px; }
 }
+
+/* сайт белый */
+html, body { background: #fff; }
+.zh .stage { background: #fff; }
+.gl { background: #F6F6F6; box-shadow: none; }
+.topbar, header.nav, .nav { background-color: #fff; }
