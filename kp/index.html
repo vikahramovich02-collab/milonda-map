@@ -39,7 +39,7 @@
       <p class="zh__side" data-r>Помощник-технолог<br>в&nbsp;Telegram</p>
     </div>
     <div class="zh__wrap">
-      <div class="zh__photo"><img src="img/g-hero.jpg" alt="Sergio Professional Color Care">
+      <div class="zh__photo"><img src="img/g-h1.jpg" alt="Sergio Professional Color Care">
         <div class="zh__txt">
           <h1 data-r>Технолог «Милонды» отвечает мастерам даже в&nbsp;полночь</h1>
           <p data-r>Подбирает краску и&nbsp;оксид по&nbsp;техкартам, учит новых продавцов ассортименту, а&nbsp;сложные вопросы передаёт технологу.</p>
@@ -342,7 +342,8 @@ cab(document.getElementById("heroCab"), "q");
   var tick = false;
   function upd() {
     tick = false; var y = window.scrollY, h = innerHeight;
-    bg.style.transform = "scale(" + (1.14 - Math.min(y / (h * 1.5), 1) * 0.14) + ")";
+    bg.style.transform = "scale(" + (1.06 - Math.min(y / (h * 1.5), 1) * 0.06) + ")";
+    var tx = document.querySelector(".zh__txt"); if (tx) { var tr = tx.getBoundingClientRect(), sr = st.getBoundingClientRect(); var ov = (tr.top + tr.height * 0.85 - sr.top) / Math.max(tr.height * 0.5, 1); tx.style.opacity = Math.max(0, Math.min(1, 1 - ov)); tx.style.pointerEvents = ov > .6 ? "none" : ""; }
     var r = st.getBoundingClientRect(), k = Math.min(Math.max((h - r.top) / h, 0), 1);
     st.style.transform = "translate3d(0," + ((1 - k) * 80) + "px,0) scale(" + (0.94 + k * 0.06) + ")";
   }

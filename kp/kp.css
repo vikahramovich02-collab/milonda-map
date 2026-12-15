@@ -236,3 +236,21 @@ h2.dot span { color: #A3A3A3; }
 .zh .stage { margin-top: -44vh; }
 .zh__txt h1 { font-size: clamp(34px, 3.8vw, 58px); }
 @media (max-width: 860px) { .zh .stage__in { grid-template-columns: 1fr; } .zh .stage { margin-top: -30svh; } }
+/* починка главной на средних окнах */
+.zh { padding-bottom: 24px; }
+.zh__photo { top: 64px; height: calc(100vh - 80px); }
+.zh .stage { padding: 0 clamp(20px, 4vw, 64px) 28px; margin-top: -36vh; }
+.zh .stage__in { grid-template-columns: minmax(0, 2.5fr) minmax(0, 1fr); }
+.gl .phone.iph { width: min(270px, 100%); }
+.zh__txt { will-change: opacity; }
+@media (max-width: 1500px) { .gl .mbp .cab { zoom: .8; } }
+@media (max-width: 1180px) { .gl .mbp .cab { zoom: .66; } }
+@media (max-width: 860px) { .gl .mbp .cab { zoom: 1; } .zh .stage { margin-top: -26svh; padding: 0 12px 20px; } .zh .stage__in { grid-template-columns: 1fr; } }
+.zh__photo { background: #3A0A1A; }
+.zh__photo > img { object-position: 72% center; }
+.zh__photo::after { background: linear-gradient(90deg, rgba(40,6,16,.35), rgba(40,6,16,0) 50%); }
+@media (max-width: 860px) { .zh__photo > img { object-position: 82% center; } .zh__photo::after { background: linear-gradient(180deg, rgba(40,6,16,.55), rgba(40,6,16,0) 60%); } }
+.zh__photo > img { object-position: 72% 30%; transform-origin: 70% 40%; }
+.zh .stage { margin-top: -20vh; }
+@media (max-width: 860px) { .zh__photo > img { object-position: 60% 30%; } .zh__photo::after { background: linear-gradient(180deg, rgba(40,6,16,.72), rgba(40,6,16,.15) 70%); } .zh .stage { margin-top: -16svh; } }
+@media (max-width: 860px) { .zh__photo > img { object-position: 74% 30%; } }
