@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="style.css?v=1797344090" />
-<link rel="stylesheet" href="kp.css?v=1797344090" />
+<link rel="stylesheet" href="style.css?v=1797344685" />
+<link rel="stylesheet" href="kp.css?v=1797344685" />
 </head>
 <body>
 <a class="topbar" href="https://maryrose.by/" aria-label="Mary — платформа с AI-агентами">
@@ -39,7 +39,7 @@
       <p class="zh__side" data-r>Ваш личный эксперт<br>в&nbsp;сфере красоты</p>
     </div>
     <div class="zh__wrap">
-      <div class="zh__photo"><img src="img/g-h1w.jpg" alt="Sergio Professional Color Care">
+      <div class="zh__photo"><img src="img/g-bows.jpg" alt="Флаконы Sergio Color Care на атласных бантах">
         <div class="zh__txt">
           <h1 data-r>Технолог «Милонды» отвечает мастерам даже в&nbsp;полночь</h1>
           <p data-r>Подбирает краску и&nbsp;оксид по&nbsp;техкартам, учит новых продавцов ассортименту, а&nbsp;сложные вопросы передаёт технологу.</p>
@@ -112,8 +112,7 @@
       <div class="demo__text">
         <p class="label" data-r><i></i>Что вы говорили на&nbsp;встрече</p>
         <h2 data-r>Агента-технолога вы уже хотели. Соберём его на&nbsp;вашей базе знаний</h2>
-        <p class="demo__modes" data-r><span>Одна база знаний</span><span>Ответы мастерам</span><span>Обучение продавцов</span></p>
-        <ul class="demo__grid" data-r>
+                <ul class="demo__grid" data-r>
           <li><b>Только ваши материалы</b><span>Техкарты, палитры и&nbsp;каталоги</span></li>
           <li><b>Сначала уточняет</b><span>Уровень, седину и&nbsp;результат, потом советует</span></li>
           <li><b>Не&nbsp;придумывает</b><span>Нет ответа в&nbsp;базе: передаёт вопрос технологу</span></li>
@@ -121,19 +120,17 @@
         </ul>
       </div>
       <div class="phshow" data-r><img class="phshow__bg" src="img/g-coral.jpg" alt="">
-        <div class="phone iph iph--big" aria-hidden="true"><span class="iph__island"></span><span class="iph__btn"></span>
-          <div class="phone__in tgx">
-            <div class="tgx__status"><b>9:41</b><span><i class="s1"></i><i class="s2"></i><i class="s3"></i></span></div>
-            <div class="tgx__bar"><span class="tgx__back"></span><div class="tgx__ttl"><b>Технолог «Милонды»</b><small>бот · режим «обучение»</small></div><img src="logo.png" alt=""></div>
-            <div class="tgx__body">
-              <span class="tgx__day">Сегодня</span>
-              <div class="tgx__m">Вопрос 3 из&nbsp;10. Покупательница с&nbsp;сухими окрашенными волосами просит шампунь. Что предложите из&nbsp;нашего ассортимента?<small>10:12</small></div>
-              <div class="tgx__m me">Шампунь для окрашенных волос и&nbsp;маску к&nbsp;нему<small>10:13 <em></em></small></div>
-              <div class="tgx__m">Верно. И&nbsp;предложите спрей-уход без смывания: в&nbsp;каталоге он идёт в&nbsp;той&nbsp;же серии. Переходим к&nbsp;вопросу&nbsp;4?<small>10:13</small></div>
-              <div class="tgx__kb"><span>Дальше</span><span>Объясни подробнее</span></div>
+        <div class="phwrap">
+          <div class="phseg" id="chatModes" role="tablist"><button type="button" role="tab" data-m="master" class="is-on">Мастер спрашивает</button><button type="button" role="tab" data-m="learn">Продавец учится</button></div>
+          <div class="phone iph iph--big"><span class="iph__island"></span><span class="iph__btn"></span>
+            <div class="phone__in tgx">
+              <div class="tgx__status"><b>9:41</b><span><i class="s1"></i><i class="s2"></i><i class="s3"></i></span></div>
+              <div class="tgx__bar"><span class="tgx__back"></span><div class="tgx__ttl"><b>Технолог «Милонды»</b><small id="chatSub">бот · отвечает по техкартам</small></div><img src="logo.png" alt=""></div>
+              <div class="tgx__body" id="chatBody" aria-live="polite"></div>
+              <div class="tgx__kb" id="chatKb"></div>
             </div>
-            <div class="tgx__input"><i class="clip"></i><span>Сообщение</span><i class="mic"></i></div>
           </div>
+          <p class="phhint">Нажимайте на&nbsp;ответы в&nbsp;чате. Данные условные.</p>
         </div>
       </div>
     </div>
@@ -170,14 +167,17 @@
           <li data-r><b>Данные в&nbsp;Беларуси</b><span>Размещение на&nbsp;серверах в&nbsp;Беларуси, персональные данные за&nbsp;рубеж не&nbsp;уходят.</span></li>
         </ul>
       </div>
-      <div>
-        <p class="label" data-r><i></i>Чего здесь нет</p>
-        <ul class="no-list" data-r>
-          <li>Связки с&nbsp;1С: остатки и&nbsp;цены помощник не&nbsp;видит</li>
-          <li>Приёма заказов: заказ по-прежнему ведёт представитель</li>
-          <li>Рассылок клиентам</li>
-        </ul>
-        <p class="muted" data-r style="margin-top:20px">Это следующие шаги. Начинаем с&nbsp;малого, чтобы вы увидели результат без перестройки работы.</p>
+      <div class="next" data-r>
+        <img class="next__bg" src="img/g-flat.jpg" alt="">
+        <div class="next__in">
+          <p class="label label--light"><i></i>Что можно добавить потом</p>
+          <ul class="next__list">
+            <li><a href="../audit/#z3"><b>Заказ из сообщения</b><span>Заявка из мессенджера становится черновиком в&nbsp;1С</span><em aria-hidden="true">→</em></a></li>
+            <li><a href="../audit/#z8"><b>Рассылки по&nbsp;картам</b><span>Акции и&nbsp;напоминание перед сгоранием скидки</span><em aria-hidden="true">→</em></a></li>
+            <li><a href="../audit/#z1"><b>Связка с&nbsp;1С</b><span>Остатки, цены и&nbsp;черновик заказа поставщику</span><em aria-hidden="true">→</em></a></li>
+          </ul>
+          <p class="next__note">В&nbsp;это КП они не&nbsp;входят. Начинаем с&nbsp;малого, чтобы вы увидели результат без перестройки работы.</p>
+        </div>
       </div>
     </div>
     <div class="team" data-r>
@@ -196,16 +196,21 @@
         <p class="label" data-r><i></i>Что на&nbsp;карте процессов</p>
         <h2 data-r>12&nbsp;мест, где часть работы можно автоматизировать</h2>
       </div>
-      <p class="lead" data-r>Начинаем с&nbsp;одного. Остальные уже отмечены на&nbsp;карте: по&nbsp;каждому написано, что изменится и&nbsp;что остаётся за&nbsp;человеком.</p>
+      <p class="lead" data-r>Начинаем с&nbsp;двух. Наведите на&nbsp;блок, чтобы увидеть его на&nbsp;карте, и&nbsp;нажмите, чтобы перейти.</p>
     </div>
-    <div class="nodes" data-r>
-      <div class="nodes__g"><small>Свой бренд</small><a class="is-now" href="../audit/" data-ch="Мастера из других часовых поясов получают ответ ночью" data-hu="Сложные вопросы передаются технологу"><i>сейчас</i>Агент-технолог отвечает мастерам в&nbsp;любое время</a></div>
-      <div class="nodes__g"><small>Розница</small><a class="is-in" href="../audit/" data-ch="Новый продавец быстрее разбирается в ассортименте" data-hu="Технологи проверяют материалы"><i>в&nbsp;этом КП</i>Онбординг продавцов по&nbsp;базе знаний брендов</a><a href="../audit/" data-ch="Поздравления и акции уходят сами, перед сгоранием карты покупатель получает напоминание" data-hu="Тексты и условия утверждает директор">Рассылки держателям карт и&nbsp;напоминание перед сгоранием скидки</a></div>
-      <div class="nodes__g"><small>Закупка</small><a href="../audit/" data-ch="Продажи и остатки подтягиваются из 1С сами, количество округляется до коробки" data-hu="Менеджер проверяет черновик и отправляет поставщику">Черновик заказа поставщику по&nbsp;истории продаж</a><a href="../audit/" data-ch="Расхождения по цене и количеству и отсутствующие позиции видны сразу" data-hu="Менеджер решает, чем заменить">Сверка подтверждения поставщика с&nbsp;заказом</a></div>
-      <div class="nodes__g"><small>Оптовые продажи</small><a href="../audit/" data-ch="Представитель не перепечатывает заявку из мессенджера: позиции сопоставляются с номенклатурой" data-hu="Представитель проверяет и подтверждает заказ">Черновик заказа в&nbsp;1С из&nbsp;сообщения клиента</a><a href="../audit/" data-ch="Лист собирается из заказов в 1С: клиенты, адрес, телефон, форма оплаты" data-hu="Представитель проверяет лист перед выездом">Отгрузочный лист из&nbsp;заказов рейса</a><a href="../audit/" data-ch="За несколько дней до машины представитель получает список клиентов, которым пора написать" data-hu="Пишет и звонит клиентам сам представитель">Напоминание представителю перед рейсом</a></div>
-      <div class="nodes__g"><small>Маркетинг</small><a href="../audit/" data-ch="Маркетолог каждый месяц получает готовую статистику: что растёт, что лежит" data-hu="Какие акции делать, решает маркетолог">Отчёт по&nbsp;продажам для выбора акций</a><a href="../audit/" data-ch="Буклеты и картинки к каждой акции и новинке готовятся быстрее" data-hu="Дизайнер утверждает визуал, менеджер решает, кому слать">Визуалы акций и&nbsp;рассылка с&nbsp;ИИ</a></div>
-      <div class="nodes__g"><small>Экспорт</small><a href="../audit/" data-ch="Агент находит компании в новых городах и готовит первое письмо" data-hu="Письмо отправляет и переговоры ведёт человек">Поиск дистрибьюторов и&nbsp;первое письмо</a></div>
-      <div class="nodes__g"><small>Изделия и&nbsp;тендеры</small><a href="../audit/" data-ch="По каждому новому тендеру видно, кто и по какой цене выигрывал раньше" data-hu="Цену заявки решает человек">Подсказка цены по&nbsp;прошлым тендерам</a></div>
+    <div class="nb" data-r>
+      <a class="nb__c is-in" href="../audit/#z9" data-z="z9" data-ch="Мастера из других часовых поясов получают ответ ночью"><small>Свой бренд</small><b>Агент-технолог для мастеров</b><i>в&nbsp;этом КП</i><em aria-hidden="true">→</em></a>
+      <a class="nb__c is-in" href="../audit/#z12" data-z="z12" data-ch="Новый продавец быстрее разбирается в ассортименте"><small>Розница</small><b>Обучение новых продавцов</b><i>в&nbsp;этом КП</i><em aria-hidden="true">→</em></a>
+      <a class="nb__c" href="../audit/#z8" data-z="z8" data-ch="Поздравления, акции и напоминание перед сгоранием скидки уходят сами"><small>Розница</small><b>Рассылки по картам</b><em aria-hidden="true">→</em></a>
+      <a class="nb__c" href="../audit/#z1" data-z="z1" data-ch="Черновик заказа собирается по продажам и остаткам из 1С"><small>Закупка</small><b>Заказ поставщику</b><em aria-hidden="true">→</em></a>
+      <a class="nb__c" href="../audit/#z2" data-z="z2" data-ch="Расхождения по цене и количеству видны сразу"><small>Закупка</small><b>Сверка с поставщиком</b><em aria-hidden="true">→</em></a>
+      <a class="nb__c" href="../audit/#z3" data-z="z3" data-ch="Заявка из мессенджера сама становится черновиком в 1С"><small>Оптовые продажи</small><b>Заказ из сообщения</b><em aria-hidden="true">→</em></a>
+      <a class="nb__c" href="../audit/#z4" data-z="z4" data-ch="Лист рейса собирается из заказов в 1С"><small>Оптовые продажи</small><b>Отгрузочный лист</b><em aria-hidden="true">→</em></a>
+      <a class="nb__c" href="../audit/#z5" data-z="z5" data-ch="Представитель заранее видит, кому пора написать"><small>Оптовые продажи</small><b>Напоминание перед рейсом</b><em aria-hidden="true">→</em></a>
+      <a class="nb__c" href="../audit/#z6" data-z="z6" data-ch="Каждый месяц готовая статистика: что растёт, что лежит"><small>Маркетинг</small><b>Отчёт для акций</b><em aria-hidden="true">→</em></a>
+      <a class="nb__c" href="../audit/#z7" data-z="z7" data-ch="Буклеты и картинки к акциям готовятся быстрее"><small>Маркетинг</small><b>Визуалы акций</b><em aria-hidden="true">→</em></a>
+      <a class="nb__c" href="../audit/#z10" data-z="z10" data-ch="Помощник находит компании в новых городах и готовит первое письмо"><small>Экспорт</small><b>Поиск дистрибьюторов</b><em aria-hidden="true">→</em></a>
+      <a class="nb__c" href="../audit/#z11" data-z="z11" data-ch="Видно, кто и по какой цене выигрывал раньше"><small>Изделия и тендеры</small><b>Цена по прошлым тендерам</b><em aria-hidden="true">→</em></a>
     </div>
     <p class="nodes__more" data-r><a class="btn" href="../audit/">Открыть карту процессов</a></p>
   </section>
@@ -332,13 +337,16 @@ var PANELS = {
     }).join("") + '</div>';
   },
   learn: function () {
-    var r = [["Продавец 1", 10, "прошёл"], ["Продавец 2", 7, "в процессе"], ["Продавец 3", 4, "в процессе"], ["Продавец 4", 1, "начал"]];
-    return '<div class="cab__top"><h4>Обучение продавцов</h4><span class="cab__sync"><i></i>10 вопросов по ассортименту</span></div>' +
-      '<div class="lrn"><div class="lrn__list">' + r.map(function (x, n) {
-      var seg = ""; for (var k = 0; k < 10; k++) seg += '<i class="' + (k < x[1] ? "on" : "") + '"></i>';
-      return '<div class="lrn__row' + (n === 1 ? " is-sel" : "") + '"><em>' + (n + 1) + '</em><b>' + x[0] + '<small>магазин · ' + x[2] + '</small></b><div class="lrn__seg">' + seg + '</div><span>' + x[1] + '<small>/10</small></span></div>';
+    var blocks = [["Красители и палитры", "12 вопросов", 86, "img/g-coral.jpg"], ["Оксиды и смешивание", "8 вопросов", 71, "img/g-h1w.jpg"], ["Уход и стайлинг", "10 вопросов", 64, "img/g-glass.jpg"], ["Одноразовые изделия", "6 вопросов", 40, "img/g-flat.jpg"]];
+    var r = [["Анна", "Магазин 1", 100, 94, "прошла", "a"], ["Мария", "Магазин 3", 70, 81, "учится", "b"], ["Ольга", "Магазин 5", 40, 75, "учится", "c"], ["Дарья", "Магазин 7", 10, 60, "начала", "d"]];
+    return '<div class="cab__top"><h4>Обучение продавцов</h4><span class="cab__sync"><i></i>4 блока по ассортименту</span></div>' +
+      '<div class="qstats lstats"><div><b>4</b><span>продавца учатся</span></div><div><b>78%</b><span>верных ответов</span></div><div><b>1</b><span>прошла все блоки</span></div></div>' +
+      '<div class="lblocks">' + blocks.map(function (x) { return '<div class="lblock"><img src="' + x[3] + '" alt=""><div><b>' + x[0] + '</b><small>' + x[1] + '</small><span class="lbar"><i style="width:' + x[2] + '%"></i></span><em>' + x[2] + '% продавцов прошли</em></div></div>'; }).join("") + '</div>' +
+      '<div class="lrn"><div class="lrn__list"><div class="lrow lrow--head"><span>Продавец</span><span>Блоки</span><span>Верных</span><span>Статус</span></div>' + r.map(function (x, n) {
+      var done = Math.round(x[2] / 25), seg = ""; for (var k = 0; k < 4; k++) seg += '<i class="' + (k < done ? "on" : (k === done && x[2] % 25 ? "half" : "")) + '"></i>';
+      return '<div class="lrow' + (n === 1 ? " is-sel" : "") + '"><div class="lrow__who"><span class="ava ava--' + x[5] + '" style="--p:' + x[2] + '"><b>' + x[0].charAt(0) + '</b></span><b>' + x[0] + '<small>' + x[1] + '</small></b></div><div class="lrow__seg">' + seg + '</div><span class="lrow__pc">' + x[3] + '%</span><span class="lrow__st lrow__st--' + x[5] + '">' + x[4] + '</span></div>';
     }).join("") + '</div>' +
-      '<aside class="lrn__card"><img src="img/g-flat.jpg" alt=""><div><small>Продавец 2 · вопрос 8 из 10</small><b>Что предложить к шампуню для окрашенных волос?</b><p>Ответил: только маску. Помощник подсказал несмываемый уход из той же серии.</p><span class="lrn__tag">ошибка разобрана</span></div></aside></div>';
+      '<aside class="lrn__card"><div><small>Мария · блок «Уход и стайлинг»</small><b>Что предложить к шампуню для окрашенных волос?</b><p>Ответила: только маску. Помощник подсказал несмываемый уход из той же серии.</p><span class="lrn__tag">ошибка разобрана</span></div></aside></div>';
   },
   check: function () {
     var c = [["23:15 · Мастер · Казахстан", "Чем нейтрализовать желтизну после осветления?", "Тонирование с фиолетовым пигментом. Оттенок и время есть в техкарте тонирующей серии.", "Техкарта серии.pdf", "img/g-flat.jpg"], ["18:20 · Продавец · магазин", "Что предложить к шампуню для окрашенных?", "Маску и несмываемый уход из той же серии.", "Каталог ухода.pdf", "img/g-coral.jpg"]];
@@ -427,19 +435,69 @@ cab(document.getElementById("heroCab"), "q");
   new IntersectionObserver(function (es) { var v = es[0].isIntersecting; if (v && !on) { on = true; play(); } else if (!v && on) { on = false; run++; } }, { threshold: 0.25 }).observe(stage.querySelector(".stage__in"));
 })();
 
-/* превью узла карты при наведении на плашку */
+/* превью блока карты при наведении: стоит на месте, по нему можно кликнуть */
 (function () {
-  var box = document.querySelector(".nodes"); if (!box || !matchMedia("(hover: hover)").matches) return;
-  var tip = document.createElement("div"); tip.className = "ntip"; tip.setAttribute("aria-hidden", "true"); document.body.appendChild(tip);
+  var box = document.querySelector(".nb"); if (!box || !matchMedia("(hover: hover)").matches) return;
+  var tip = document.createElement("a"); tip.className = "ntip"; document.body.appendChild(tip);
+  var cur = null, hideT = 0;
+  function hide() { hideT = setTimeout(function () { tip.classList.remove("is-on"); if (cur) cur.classList.remove("is-hot"); cur = null; }, 160); }
   function show(a) {
-    var g = a.closest(".nodes__g"), dep = g ? g.querySelector("small").textContent : "", t = a.cloneNode(true), tag = t.querySelector("i"); if (tag) tag.remove();
-    tip.innerHTML = '<div class="ntip__map"><img src="img/map.jpg" alt=""><span class="ntip__node"><em>' + dep + '</em>' + t.textContent + '</span></div><div class="ntip__in"><small>Что изменится</small><p>' + a.dataset.ch + '</p><small>Остаётся за человеком</small><p>' + a.dataset.hu + '</p><b>Открыть на карте</b></div>';
-    var r = a.getBoundingClientRect(), w = 340, x = Math.min(Math.max(12, r.left), innerWidth - w - 12), below = r.bottom + 12 + 330 < innerHeight;
-    tip.style.left = x + "px"; tip.style.top = (below ? r.bottom + 10 : r.top - 10) + "px"; tip.style.transform = below ? "none" : "translateY(-100%)"; tip.classList.add("is-on");
+    clearTimeout(hideT); if (a === cur) return; if (cur) cur.classList.remove("is-hot"); cur = a; a.classList.add("is-hot");
+    tip.href = a.href;
+    tip.innerHTML = '<span class="ntip__map"><img src="img/z/' + a.dataset.z + '.jpg" alt=""></span><span class="ntip__in"><span>' + esc(a.dataset.ch) + '</span><b>Открыть на карте →</b></span>';
+    var r = a.getBoundingClientRect(), w = 340, h = 290, x = Math.min(Math.max(12, r.left), document.documentElement.clientWidth - w - 12), below = r.bottom + 8 + h < innerHeight;
+    tip.style.left = (x + scrollX) + "px"; tip.style.top = ((below ? r.bottom + 8 : r.top - 8 - h) + scrollY) + "px"; tip.classList.add("is-on");
   }
-  box.addEventListener("mouseover", function (e) { var a = e.target.closest("a[data-ch]"); if (a) show(a); });
-  box.addEventListener("mouseout", function (e) { var a = e.target.closest("a[data-ch]"); if (a && !a.contains(e.relatedTarget)) tip.classList.remove("is-on"); });
-  addEventListener("scroll", function () { tip.classList.remove("is-on"); }, { passive: true });
+  box.addEventListener("mouseover", function (e) { var a = e.target.closest(".nb__c"); if (a) show(a); });
+  box.addEventListener("mouseleave", hide);
+  tip.addEventListener("mouseenter", function () { clearTimeout(hideT); });
+  tip.addEventListener("mouseleave", hide);
+})();
+
+/* телефон: чат, в котором можно нажимать ответы */
+(function () {
+  var body = document.getElementById("chatBody"), kb = document.getElementById("chatKb"), modes = document.getElementById("chatModes"), sub = document.getElementById("chatSub");
+  if (!body) return;
+  var FILE = function (n) { return '<div class="tgc__file"><i></i>' + n + '</div>'; };
+  var FLOW = {
+    master: { sub: "бот · отвечает по техкартам", start: "m0", steps: {
+      m0: { bot: "Здравствуйте! Я помощник-технолог «Милонды». Что подобрать?", opts: [["Натуральная база 7, хочу 9. Что взять?", "m1"], ["Есть ли сертификат на новую серию?", "m4"]] },
+      m1: { bot: "Сколько седины и окрашивались ли волосы раньше?", opts: [["Седины нет, волосы не окрашены", "m2"], ["Седины много, волосы окрашены", "m3"]] },
+      m2: { bot: "Осветление на два тона: краситель уровня 9 и оксид для осветления. Пропорция и время в техкарте серии" + FILE("Техкарта серии.pdf"), opts: [["Спасибо!", "m5"], ["Спросить технолога", "m6"]] },
+      m3: { bot: "Здесь нужен взгляд технолога: седина и прежнее окрашивание меняют рецепт. Передал ему вопрос и переписку, ответ придёт сюда же.", opts: [["Начать заново", "m0"]] },
+      m4: { bot: "Этого нет в базе, не буду придумывать. Передал вопрос технологу, ответ придёт сюда же.", opts: [["Начать заново", "m0"]] },
+      m5: { bot: "Хорошего окрашивания! Пишите в любое время.", opts: [["Начать заново", "m0"]] },
+      m6: { bot: "Передал технологу вопрос и всю переписку. Он ответит в рабочее время.", opts: [["Начать заново", "m0"]] } } },
+    learn: { sub: "бот · режим «обучение»", start: "l0", steps: {
+      l0: { bot: "Вопрос 3 из 10. Покупательница с сухими окрашенными волосами просит шампунь. Что предложите?", opts: [["Шампунь для окрашенных волос и маску", "l1"], ["Любой шампунь по акции", "l2"]] },
+      l1: { bot: "Верно. И предложите спрей-уход без смывания: в каталоге он идёт в той же серии.", opts: [["Дальше", "l3"], ["Объясни подробнее", "l4"]] },
+      l2: { bot: "Не совсем. Окрашенным волосам нужен уход из серии для окрашенных, посмотрите её в каталоге" + FILE("Каталог ухода.pdf"), opts: [["Попробовать ещё раз", "l0"]] },
+      l4: { bot: "Шампунь, маска и несмываемый уход в серии дополняют друг друга. Покупательнице проще взять всё сразу, чем подбирать по одному.", opts: [["Дальше", "l3"]] },
+      l3: { bot: "Вопрос 4 из 10. Мастер просит оксид для осветления на два тона. Где посмотрите пропорцию?", opts: [["В техкарте серии", "l5"], ["Спрошу у коллеги", "l6"]] },
+      l5: { bot: "Верно. Техкарта всегда под рукой: напишите мне название серии, и я её пришлю. 4 из 4 без ошибок!", opts: [["Начать заново", "l0"]] },
+      l6: { bot: "Можно быстрее: пропорции есть в техкарте серии, я пришлю её по названию" + FILE("Техкарта серии.pdf"), opts: [["Понятно, дальше", "l5"]] } } }
+  };
+  var mode = "master", run = 0;
+  function now() { var d = new Date(); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
+  function add(html, me) { var d = document.createElement("div"); d.className = "tgx__m pop" + (me ? " me" : ""); d.innerHTML = html; body.appendChild(d); body.scrollTop = body.scrollHeight; return d; }
+  function keys(opts) { kb.innerHTML = opts.map(function (o) { return '<button type="button" data-go="' + o[1] + '">' + esc(o[0]) + '</button>'; }).join(""); kb.classList.add("is-on"); }
+  function bot(id, delay) {
+    var my = ++run, st = FLOW[mode].steps[id]; kb.classList.remove("is-on");
+    setTimeout(function () { if (my !== run) return; var t = add('<em class="dots"><i></i><i></i><i></i></em>');
+      setTimeout(function () { if (my !== run) return; t.remove(); add(st.bot + "<small>" + now() + "</small>"); keys(st.opts); }, 900); }, delay);
+  }
+  function start(m) {
+    mode = m; body.innerHTML = '<span class="tgx__day">Сегодня</span>'; kb.innerHTML = ""; sub.textContent = FLOW[m].sub;
+    [].forEach.call(modes.children, function (b) { var on = b.dataset.m === m; b.classList.toggle("is-on", on); b.setAttribute("aria-selected", on); });
+    bot(FLOW[m].start, 250);
+  }
+  kb.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.go === FLOW[mode].start && /заново/i.test(b.textContent)) { start(mode); return; }
+    add(esc(b.textContent) + "<small>" + now() + " <em></em></small>", true); bot(b.dataset.go, 450);
+  });
+  modes.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b && b.dataset.m !== mode) start(b.dataset.m); });
+  start("master");
 })();
 </script>
 </body>

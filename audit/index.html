@@ -553,6 +553,9 @@ document.getElementById("xh").addEventListener("click", function () { hy = !hy; 
 document.getElementById("xz").addEventListener("click", function () { zm = !zm; sel = null; sc = null; render(); });
 document.getElementById("xp").addEventListener("click", function () { pn = !pn; render(); });
 base(); render(); start();
+/* прямая ссылка на место автоматизации: map#z9 */
+(function () { var a = D.auto.filter(function (x) { return "#" + x.id === location.hash; })[0]; if (!a) return;
+  a.nodes.forEach(function (i) { if (BY[i] && BY[i].hyp) hy = true; openTo(i); }); sel = a.nodes[0]; pn = true; render(); fitTo(a.nodes); })();
 </script>
 </body>
 </html>
