@@ -1,228 +1,291 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<title>Милонда · карта процессов 1.1</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Карта процессов · Милонда · аудит</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root { --ink:#14161A; --soft:#494F5C; --faint:#8B909A; --line:#E4E6EA; --bg:#F6F7F9; --card:#fff; }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
-header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 18px 24px; background: var(--card); border-bottom: 1px solid var(--line); }
-header h1 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
-header p { margin: 0; color: var(--soft); font-size: 14px; }
-.tools { display: flex; gap: 8px; margin-left: auto; }
-.tools button { height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
-.tools button:hover { background: var(--bg); }
-.wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 340px; min-height: calc(100vh - 73px); }
-.board { position: relative; overflow: auto; background: radial-gradient(#D5D8DE 1px, transparent 1px) 0 0 / 18px 18px; }
-.canvas { position: relative; margin: 24px; }
-.lane { position: absolute; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.72); transition: all .25s; }
-.lane b { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 15px 15px 0 0; color: #fff; font-size: 12px; font-weight: 600; letter-spacing: .01em; white-space: nowrap; }
-.node { position: absolute; width: 208px; min-height: 64px; display: flex; align-items: center; padding: 10px 34px 10px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); font-size: 14px; font-weight: 500; line-height: 1.3; cursor: pointer; transition: left .25s, top .25s, opacity .2s, box-shadow .2s; }
-.node:hover { box-shadow: 0 2px 10px rgba(20,22,26,.08); }
-.node.is-sel { border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent); }
-.node.is-dim, .lane.is-dim, .end.is-dim { opacity: .28; }
-.node.is-sub { background: #FBFBFC; border-style: solid; }
-.plus { position: absolute; right: 8px; top: 8px; width: 22px; height: 22px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--soft); font: 600 15px/1 inherit; cursor: pointer; }
-.plus:hover { color: var(--ink); border-color: var(--faint); }
-.group { position: absolute; border: 1.5px dashed var(--c); border-radius: 16px; background: color-mix(in srgb, var(--c) 5%, transparent); transition: all .25s; }
-.group span { position: absolute; left: 14px; top: 9px; color: var(--c); font-size: 12px; font-weight: 600; }
-.group .plus { top: 6px; }
-.end { position: absolute; display: flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 20px; background: var(--ink); color: #fff; font-size: 13px; white-space: nowrap; transition: left .25s, top .25s, opacity .2s; }
-svg.wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
-.wire { fill: none; stroke: #9AA0AB; stroke-width: 1.6; transition: opacity .2s; }
-.wire.is-cond { stroke-dasharray: 5 4; }
-.wire.is-open { stroke: #C9432F; stroke-dasharray: 2 5; }
-.wire.is-hot { stroke: var(--ink); stroke-width: 2; }
-.wire.is-dim, .tag.is-dim { opacity: .15; }
-.tag { position: absolute; transform: translate(-50%, -50%); padding: 2px 7px; border-radius: 7px; background: var(--bg); border: 1px solid var(--line); color: var(--soft); font-size: 11px; white-space: nowrap; transition: opacity .2s; }
-.tag.is-hot { color: var(--ink); border-color: var(--faint); background: #fff; }
-.tag.is-open { color: #C9432F; border-color: #F0C9C2; background: #FFF6F4; }
-aside { padding: 20px; background: var(--card); border-left: 1px solid var(--line); overflow: auto; max-height: calc(100vh - 73px); position: sticky; top: 0; }
-aside.is-flash { animation: flash 1s ease; }
-@keyframes flash { 0% { background: #EEF3FF; } 100% { background: var(--card); } }
-aside h2 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
-aside h3 { margin: 22px 0 8px; color: var(--faint); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
-aside p { margin: 0 0 8px; color: var(--soft); font-size: 14px; }
-.chip { display: inline-block; margin-bottom: 10px; padding: 3px 9px; border-radius: 8px; color: #fff; font-size: 12px; font-weight: 500; }
-.gr { margin: 0 0 8px; padding: 10px 12px; border-radius: 10px; background: var(--bg); font-size: 13px; color: var(--soft); }
-.gr b { display: block; margin-bottom: 3px; color: var(--ink); font-weight: 500; font-size: 12px; }
-.it { padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
-.it:first-of-type { border-top: 0; padding-top: 0; }
-.it b { display: block; font-weight: 500; }
-.it span { color: var(--soft); font-size: 13px; }
-.it small { display: block; margin-top: 3px; color: var(--faint); font-size: 11px; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 24px; background: var(--card); border-bottom: 1px solid var(--line); color: var(--soft); font-size: 12px; }
-.legend i { display: inline-block; width: 26px; margin-right: 6px; vertical-align: middle; border-top: 2px solid #9AA0AB; }
-.legend i.c { border-top-style: dashed; }
-.legend i.o { border-top: 2px dotted #C9432F; }
-@media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } aside { position: static; max-height: none; border-left: 0; border-top: 1px solid var(--line); } }
-
-.tools button.is-on { background: var(--ink); border-color: var(--ink); color: #fff; }
-.ov { position: absolute; inset: 0; z-index: 5; overflow: auto; padding: 28px 32px 48px; background: var(--bg); }
-.ov[hidden] { display: none; }
-.ov__in { max-width: 1120px; margin: 0 auto; }
-.ov__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
-.ov__top h2 { margin: 0 0 4px; font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
-.ov__top p { margin: 0; color: var(--soft); }
-.ov__x { flex: none; height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; font-size: 14px; cursor: pointer; }
-.ov h3 { margin: 28px 0 12px; color: var(--faint); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
-.ov__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
-.card { padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
-.card b { display: block; margin-bottom: 6px; font-weight: 600; font-size: 15px; line-height: 1.3; }
-.card span { color: var(--soft); font-size: 14px; }
-.card strong { display: block; margin-bottom: 2px; font-size: 32px; font-weight: 600; letter-spacing: -.03em; line-height: 1.1; }
-.card em { display: block; margin-bottom: 12px; color: var(--faint); font-size: 12px; font-style: normal; }
-.card--q { border-style: dashed; }
-.card--q i { display: inline-block; margin-bottom: 8px; padding: 2px 8px; border-radius: 6px; background: var(--bg); color: var(--soft); font-size: 11px; font-style: normal; }
-.wl { display: grid; gap: 0; padding: 4px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
-.wl div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px; }
-.wl div:first-child { border-top: 0; }
-.wl small { flex: none; color: var(--faint); font-size: 12px; }
-.sum { margin: 0 0 4px; padding: 12px 14px; border-radius: 10px; background: var(--bg); font-size: 14px; }
-.sum b { display: block; font-weight: 500; }
-.sum span { color: var(--soft); font-size: 13px; }
-.sum--gap { background: #FFF6F4; }
-.sum--gap b { color: #A8341F; }
-.hint { margin-top: 18px !important; color: var(--faint) !important; font-size: 13px !important; }
-@media (max-width: 900px) { .ov { position: fixed; top: 0; padding: 20px 16px 40px; } .ov__top h2 { font-size: 22px; } }
-@media (min-width: 901px) { .ov__x { display: none; } }
+:root{
+  --bg:#FCFCFC; --surface:#FFFFFF; --sunk:#F6F6F7; --fg:#262633; --muted:#494F5C; --faint:rgba(73,79,92,.5);
+  --line:rgba(73,79,92,.35); --border:rgba(73,79,92,.12); --pain:#D93A2B; --pain-bg:#FDF2F1; --main:#5961FF; --blue:#0064FF;
+  --shadow:0 1px 2px rgba(20,22,30,.08); --pop:0 8px 24px rgba(73,79,92,.14);
+  --font:"Onest",-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;
+  --cw:264px; --ch:132px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.app{display:flex;flex-direction:column;gap:12px;height:100%;padding:16px}
+header.top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+header.top h1{display:flex;align-items:center;gap:12px;margin:0;font-size:17px;font-weight:500;color:var(--muted);white-space:nowrap}
+header.top h1 i{width:1px;height:22px;background:var(--border)}
+.mlogo{display:inline-flex;align-items:center;gap:7px;color:#0E0E0F;flex:none}
+.mlogo svg{width:22px;height:22px;display:block}
+.mlogo b{font-size:21px;font-weight:600;line-height:1;letter-spacing:-.01em}
+.tabs{display:inline-flex;background:var(--sunk);border-radius:999px;padding:3px;gap:2px}
+.tabs button{border:0;background:none;padding:6px 14px;border-radius:999px;cursor:pointer;font-weight:500;color:var(--muted);white-space:nowrap}
+.tabs button .n{margin-left:6px;color:var(--faint);font-weight:400}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--fg);box-shadow:var(--shadow)}
+.sp{flex:1}
+.btn{height:36px;padding:0 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--sunk)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:13px;color:var(--muted)}
+.bar .lg{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.bar .lg i{width:26px;border-top:1.5px solid var(--main)}
+.bar .lg i.c{border-top-style:dashed;border-color:var(--line)}
+.bar .lg i.g{border-top:1.5px dashed var(--pain)}
+.bar .note{flex:1 1 320px;min-width:0;line-height:1.35}
+.bar .note b{color:var(--fg);font-weight:500}
+.main{flex:1;min-height:0;display:flex;border:1px solid var(--border);border-radius:20px;background:var(--surface);overflow:hidden}
+.stage{position:relative;flex:1;min-width:0;overflow:auto}
+.canvas{position:relative;margin:36px 40px 48px}
+svg.wires{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:1}
+.gc,.deph,.endp{z-index:2}.wl{z-index:3}
+.wire{fill:none;stroke:var(--main);stroke-width:1.5;transition:opacity .15s}
+.wire.c{stroke:var(--line);stroke-dasharray:5 4}
+.wire.g{stroke:var(--pain);stroke-dasharray:4 4}
+.wire.dim,.wl.dim{opacity:.14}
+.wl{position:absolute;transform:translate(-50%,-50%);padding:1px 6px;border-radius:6px;background:var(--surface);color:var(--muted);font-size:11px;white-space:nowrap;transition:opacity .15s}
+.wl.g{color:var(--pain);background:var(--pain-bg)}
+.deph{position:absolute;display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:10px;background:var(--h);color:#fff;font-size:13px;transition:left .25s,top .25s,width .25s,opacity .15s}
+.deph svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.deph b{font-weight:500;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deph span{font-size:12px;opacity:.75}
+.gc{--shell:linear-gradient(177deg,var(--h) 4%,color-mix(in srgb,var(--h) 62%,#fff) 34%,color-mix(in srgb,var(--h) 26%,#fff) 94%);
+  position:absolute;width:var(--cw);height:var(--ch);background:var(--shell);border:0;border-radius:16px;padding:8px 4px 4px;display:flex;flex-direction:column;gap:5px;cursor:pointer;text-align:left;transition:left .25s,top .25s,opacity .15s,box-shadow .15s}
+.gc .gh{display:flex;align-items:center;gap:6px;height:18px;padding:0 8px;color:#fff;font-size:11px;font-weight:500;line-height:1.2}
+.gc .gh svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.gc .gh span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc .gn{display:grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:rgba(255,255,255,.28);font-size:11px;font-style:normal}
+.gc .gb{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;background:var(--surface)}
+.gc .gt{font-size:14px;font-weight:500;line-height:1.25;color:var(--fg)}
+.gc .gd{font-size:12px;line-height:1.35;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gc .gx{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto}
+.gc:hover{box-shadow:var(--pop)}
+.gc.sel{box-shadow:0 0 0 2px #fff,0 0 0 4px #0E0E0F,var(--pop)}
+.gc.dim,.deph.dim,.endp.dim{opacity:.3}
+.gc .more{position:absolute;right:12px;bottom:12px;display:inline-flex;align-items:center;height:24px;padding:0 10px;border:1px solid var(--border);border-radius:999px;background:var(--surface);font-size:11px;font-weight:500;color:var(--fg);cursor:pointer}
+.gc .more:hover{background:var(--sunk)}
+.chipx{display:inline-flex;align-items:center;gap:4px;background:rgba(73,79,92,.05);border-radius:50px;padding:3px 7px;font-size:11px;line-height:1.2;color:rgba(73,79,92,.6);white-space:nowrap}
+.chipx.crm{background:rgba(73,79,92,.07);color:var(--muted)}
+.chipx.cond{background:#fff;color:var(--fg);box-shadow:inset 0 0 0 1px rgba(38,38,51,.28)}
+.chipx.fog{background:var(--pain-bg);color:var(--pain)}
+.grp{position:absolute;border:1.5px dashed var(--h);border-radius:22px;background:color-mix(in srgb,var(--h) 4%,#fff);transition:all .25s}
+.grp b{position:absolute;left:16px;top:11px;font-size:12px;font-weight:500;color:var(--h)}
+.grp button{position:absolute;right:12px;top:8px;height:24px;padding:0 10px;border:1px solid var(--border);border-radius:999px;background:var(--surface);font-size:11px;font-weight:500;cursor:pointer}
+.endp{position:absolute;display:inline-flex;align-items:center;height:30px;padding:0 13px;border-radius:999px;background:#0E0E0F;color:#fff;font-size:12px;font-weight:500;white-space:nowrap;transition:left .25s,top .25s,opacity .15s}
+.drawer{width:340px;flex:none;border-left:1px solid var(--border);border-top:3px solid var(--h,transparent);background:var(--surface);overflow:auto;padding:16px}
+.crumb{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.crumb i{width:8px;height:8px;border-radius:2px;background:var(--h)}
+.drawer h2{margin:8px 0 10px;font-size:20px;font-weight:500;line-height:1.2;letter-spacing:-.01em}
+.drawer .lead{margin:0 0 4px;font-size:14px;color:var(--fg);line-height:1.45}
+.drawer h4{margin:18px 0 8px;font-size:11px;font-weight:500;color:var(--faint);letter-spacing:.04em;text-transform:uppercase}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tags:empty{display:none}
+.box{border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.box .bt{font-size:13px;font-weight:500;color:var(--fg)}
+.box p{margin:0;font-size:13px;color:var(--muted);line-height:1.4}
+.box.dark{background:var(--sunk);border-color:transparent}
+.box.pain{background:var(--pain-bg);border-color:transparent}
+.box.pain .bt{color:var(--pain)}
+.box.q{border-left:3px solid #0E0E0F}
+.box small{font-size:11px;color:var(--faint)}
+.lnk{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer}
+.lnk:hover .bt{color:var(--blue)}
+.empty{font-size:13px;color:var(--faint)}
+.ov{flex:1;min-width:0;overflow:auto;padding:32px 40px 56px}
+.ov[hidden],.stage[hidden],.drawer[hidden]{display:none}
+.ov__in{max-width:1080px}
+.ov h2{margin:0 0 6px;font-size:26px;font-weight:500;letter-spacing:-.02em}
+.ov .sub{margin:0;color:var(--muted);max-width:640px}
+.ov h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:32px 0 12px;font-size:11px;font-weight:500;color:var(--faint);letter-spacing:.04em;text-transform:uppercase}
+.ov h3 em{font-style:normal;letter-spacing:0;text-transform:none;font-size:12px}
+.split{display:flex;height:44px;border-radius:12px;overflow:hidden;margin-bottom:8px}
+.split div{display:flex;align-items:center;padding:0 14px;color:#fff;font-size:15px;font-weight:500;white-space:nowrap}
+.split .a{background:#C24E3B}.split .b{background:#0A97C2}.split .c{background:var(--sunk);color:var(--faint)}
+.splitk{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:16px;font-size:13px;color:var(--muted)}
+.splitk span{display:inline-flex;align-items:center;gap:7px}
+.splitk i{width:8px;height:8px;border-radius:2px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.oc{padding:14px 16px 16px;border:1px solid var(--border);border-radius:16px;background:var(--surface)}
+.oc.t{border-top:3px solid var(--h)}
+.oc b{display:block;margin-bottom:6px;font-size:15px;font-weight:500;line-height:1.3}
+.oc p{margin:0;font-size:13px;color:var(--muted);line-height:1.45}
+.oc .k{display:block;margin-bottom:8px;font-size:11px;color:var(--faint)}
+.oc.sunk{background:var(--sunk);border-color:transparent}
+.oc.sunk b{margin:0;font-size:14px}
+.wish{border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.wish div{display:grid;grid-template-columns:20px 1fr auto;gap:12px;align-items:baseline;padding:12px 16px;border-top:1px solid var(--border);font-size:14px}
+.wish div:first-child{border-top:0;background:var(--sunk)}
+.wish div:first-child span{font-weight:500}
+.wish i{font-style:normal;color:var(--faint);font-size:13px}
+.wish small{font-size:11px;color:var(--faint);white-space:nowrap}
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){
+  html,body{height:auto}.app{height:auto;padding:12px}
+  .main{flex-direction:column;overflow:visible}
+  .canvas{margin:24px 20px 32px}
+  .drawer{width:auto;border-left:0}
+  .ov{padding:20px 16px 32px}.ov h2{font-size:22px}
+  .g3,.g4{grid-template-columns:1fr}
+  .bar .note{flex-basis:100%}
+  header.top h1{font-size:15px}.mlogo b{font-size:19px}
+  .split div{padding:0 10px;font-size:13px}
+  .wish div{grid-template-columns:20px 1fr}.wish small{grid-column:2}
+}
 </style>
 </head>
 <body>
-<header>
-  <div><h1>Милонда · карта процессов 1.1</h1><p>Путь: оптовая поставка постоянному клиенту в регионе. На карте только то, что подтверждено записью встречи</p></div>
-  <div class="tools"><button id="bAll" type="button">Раскрыть этапы</button><button id="bInfo" type="button">Обзор компании</button></div>
-</header>
-<div class="legend"><span><i></i>подтверждённая передача</span><span><i class="c"></i>условие</span><span><i class="o"></i>участок не описан</span><span>«+» раскрывает этап</span></div>
-<div class="wrap">
-  <div class="ov" id="ov" hidden><div class="ov__in" id="ovIn"></div></div>
-  <div class="board"><div class="canvas" id="cv"><svg class="wires" id="sv"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="context-stroke"/></marker></defs></svg></div></div>
-  <aside id="side"></aside>
+<div class="app">
+  <header class="top">
+    <h1><span class="mlogo" aria-label="Mary"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="currentColor" d="M18.2598 0C27.9085 0 35.7305 7.82196 35.7305 17.4707C35.7304 27.1194 27.9085 34.9414 18.2598 34.9414C8.61109 34.9414 0.789124 27.1194 0.789062 17.4707C0.789062 7.82198 8.61105 3.12901e-05 18.2598 0ZM18.2559 3.17676C16.4135 3.1771 14.8162 6.48912 14.0234 11.335C13.247 7.77426 11.772 5.36925 10.0781 5.36914C7.57752 5.36914 5.5498 10.6098 5.5498 17.0742C5.54983 23.5386 7.57754 28.7793 10.0781 28.7793C11.628 28.7792 12.9944 26.7653 13.8105 23.6953C14.499 29.345 16.229 33.3531 18.2559 33.3535C19.9608 33.3535 21.4549 30.5174 22.2969 26.2539C23.1108 28.2413 24.3116 29.501 25.7236 29.5762C28.6256 29.7301 31.3166 24.826 31.7334 18.623C32.1501 12.42 30.1354 7.26647 27.2334 7.1123C25.4284 7.01655 23.7047 8.87701 22.5596 11.79C21.7943 6.69743 20.1554 3.17676 18.2559 3.17676Z"/></svg><b>mary</b></span><i></i>Аудит · Милонда</h1>
+    <div class="tabs" role="tablist"><button type="button" role="tab" id="tMap" aria-selected="true">Карта<span class="n" id="nMap"></span></button><button type="button" role="tab" id="tOv" aria-selected="false">Обзор компании</button></div>
+    <span class="sp"></span>
+    <button type="button" class="btn" id="bAll">Раскрыть этап</button>
+  </header>
+  <div class="bar" id="bar">
+    <span class="lg"><i></i>передача</span><span class="lg"><i class="c"></i>условие</span><span class="lg"><i class="g"></i>не описано</span>
+    <span class="note"><b>Оптовая поставка постоянному клиенту.</b> На карте только то, что прозвучало на встрече. Нажмите на блок, чтобы увидеть, откуда он взялся.</span>
+  </div>
+  <div class="main">
+    <div class="stage" id="stage"><div class="canvas" id="cv"><svg class="wires" id="sv"><defs>
+      <marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#5961FF"/></marker>
+      <marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#8B909A"/></marker>
+      <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#D93A2B"/></marker>
+    </defs></svg></div></div>
+    <div class="ov" id="ov" hidden><div class="ov__in" id="ovIn"></div></div>
+    <aside class="drawer" id="side"></aside>
+  </div>
 </div>
 <script>
-var D = {"src": {"t3": "Расшифровка встречи, запись 1 (Чапаева 3.txt)", "t11": "Расшифровка встречи, запись 2 (Чапаева 11.txt)"}, "depts": {"sales": {"name": "Продажи · торговый представитель", "color": "#2F6FED"}, "mkt": {"name": "Маркетинг", "color": "#B0489B"}, "ship": {"name": "Доставка · водители", "color": "#1F8A5B"}}, "nodes": [{"id": "a-contact", "dept": "sales", "title": "Связаться с клиентом перед машиной", "note": "Визит в салон или переписка в мессенджере за несколько дней до рейса. Машина в регион ходит два раза в месяц", "grounds": [{"source": "t3", "at": "11:07–11:28", "quote": "либо прийти, либо это общение мессенджер… два раза в месяц ходит сюда машина, соответственно, вот накануне машины, за несколько дней", "kind": "текущая практика"}]}, {"id": "a-order", "dept": "sales", "title": "Собрать заказ клиента", "stage": true, "note": "Свёрнутый этап. Внутри пять действий одного торгового представителя", "grounds": [{"source": "t3", "at": "12:39–13:01", "quote": "он взял заявку, он набрал заказ… таким образом он собирает заказы", "kind": "текущая практика"}]}, {"id": "a-take", "dept": "sales", "parent": "a-order", "title": "Принять заявку", "grounds": [{"source": "t3", "at": "12:39", "quote": "он взял заявку, он набрал заказ", "kind": "текущая практика"}]}, {"id": "a-promo", "dept": "sales", "parent": "a-order", "title": "Предложить акцию месяца", "note": "Фраза в записи неразборчива, смысл восстановлен по контексту", "grounds": [{"source": "t3", "at": "12:55–13:01", "quote": "каждый месяц он брал [акционное] предложение, то есть он должен обязательно проработать", "kind": "текущая практика"}]}, {"id": "a-1c", "dept": "sales", "parent": "a-order", "title": "Набрать заказ в 1С", "note": "1С Торговля 8.3. Бухгалтерия ведётся отдельно", "grounds": [{"source": "t3", "at": "11:56–12:04", "quote": "каждого клиента заказ 1С", "kind": "текущая практика"}, {"source": "t3", "at": "12:16", "quote": "у нас 1С Торговля, версия, по-моему, 8.3", "kind": "текущая практика"}]}, {"id": "a-swap", "dept": "sales", "parent": "a-order", "title": "Предложить замену, если нет в наличии", "grounds": [{"source": "t3", "at": "12:44–12:51", "quote": "бывает в моменте что нет наличия, значит его обязательство [из]вести клиента, что это нет наличия, предложить то, чем он может заменить", "kind": "текущая практика"}]}, {"id": "a-bill", "dept": "sales", "parent": "a-order", "title": "Отправить счёт, если нужен", "note": "Запись в этом месте неразборчива. Когда счёт нужен и кто его выставляет, не подтверждено", "grounds": [{"source": "t3", "at": "12:04–12:08", "quote": "если нужно счетом отправляет", "kind": "текущая практика"}]}, {"id": "a-list", "dept": "sales", "title": "Составить отгрузочный лист на машину", "note": "Список клиентов, сделавших заказ в этот рейс, с формой оплаты, адресом и телефоном", "grounds": [{"source": "t3", "at": "13:01–13:23", "quote": "составляет… лист, [в который] писать клиентов, которые сделали в эту машину заказ, и эта машина уходит", "kind": "текущая практика"}, {"source": "t11", "at": "11:58–12:07", "quote": "все эти клиенты, которые сделали [заказ] в эту машину… форма оплаты, какой адрес, телефон и так далее", "kind": "текущая практика"}]}, {"id": "a-mkt", "dept": "mkt", "title": "Разработать акции на месяц", "note": "Отдельные предложения для опта, розницы и экспорта. Основание выбора: статистика продаж", "grounds": [{"source": "t3", "at": "36:56–37:17", "quote": "ежемесячные, должны разработать акционные предложения, например, отдельные для опта, отдельные для [розницы], отдельные для экспорта… основанием является статистика", "kind": "текущая практика"}]}, {"id": "a-ship", "dept": "ship", "title": "Развезти заказы по городам", "note": "Свой водитель в штате и наёмные. Маршрут водитель строит сам по отгрузочному листу", "grounds": [{"source": "t3", "at": "16:15–16:27", "quote": "по РБ развозим, у нас есть свой водитель в штате и остальные наём[ные]", "kind": "текущая практика"}, {"source": "t3", "at": "17:08–17:21", "quote": "смотрится отгрузочный лист, все понимают, какие города… водители сами прекрасно знают, они едут по пути следования", "kind": "текущая практика"}]}], "edges": [{"id": "e-contact-order", "from": "a-contact", "to": "a-order", "toX": "a-take", "label": "заявка клиента", "type": "последовательность", "grounds": [{"source": "t3", "at": "11:07–12:39", "quote": "накануне машины… он взял заявку", "kind": "текущая практика"}]}, {"id": "e-mkt-order", "from": "a-mkt", "to": "a-order", "toX": "a-promo", "label": "акции для опта", "type": "данные", "grounds": [{"source": "t3", "at": "12:55–13:01", "quote": "каждый месяц он брал [акционное] предложение", "kind": "текущая практика"}, {"source": "t3", "at": "36:56–37:07", "quote": "акционные предложения… отдельные для опта", "kind": "текущая практика"}]}, {"id": "e-order-list", "from": "a-order", "fromX": "a-1c", "to": "a-list", "label": "заказы на рейс", "type": "последовательность", "grounds": [{"source": "t3", "at": "13:01–13:23", "quote": "таким образом он собирает заказы и составляет… лист", "kind": "текущая практика"}]}, {"id": "e-list-ship", "from": "a-list", "to": "a-ship", "label": "отгрузочный лист", "type": "данные", "grounds": [{"source": "t3", "at": "17:08–17:17", "quote": "смотрится отгрузочный лист, все понимают, какие города", "kind": "текущая практика"}]}, {"id": "e-take-1c", "from": "a-take", "to": "a-1c", "inner": true, "label": "заявка", "type": "последовательность", "grounds": [{"source": "t3", "at": "12:39", "quote": "он взял заявку, он набрал заказ", "kind": "текущая практика"}]}, {"id": "e-promo-1c", "from": "a-promo", "to": "a-1c", "inner": true, "label": "позиции по акции", "type": "данные", "grounds": [{"source": "t3", "at": "12:55–13:01", "quote": "должен обязательно проработать [предложение]", "kind": "текущая практика"}]}, {"id": "e-1c-swap", "from": "a-1c", "to": "a-swap", "inner": true, "label": "нет в наличии", "type": "условие", "grounds": [{"source": "t3", "at": "12:44–12:51", "quote": "бывает в моменте что нет наличия", "kind": "текущая практика"}]}, {"id": "e-1c-bill", "from": "a-1c", "to": "a-bill", "inner": true, "label": "если нужен счёт", "type": "условие", "grounds": [{"source": "t3", "at": "12:04–12:08", "quote": "если нужно счетом отправляет", "kind": "текущая практика"}]}], "products": [{"what": "Профессиональная косметика для волос, собственный бренд", "detail": "Марка принадлежит компании, производится по контракту в Италии. Только этот бренд можно продавать на экспорт", "at": "t3 02:15–02:42"}, {"what": "Профессиональная косметика для волос, три бренда на дистрибуции", "detail": "Два немецких и один итальянский. Права только на территории Беларуси", "at": "t3 03:26–03:33, 02:39–02:42"}, {"what": "Одноразовые изделия собственного производства", "detail": "Полотенца, воротнички, халаты. Есть медрегистрация. Около 20% оптовых продаж", "at": "t3 01:22–01:37, 07:19–07:32"}], "channels": [{"what": "Опт салонам и торговым точкам по Беларуси", "share": "42%", "shareNote": "оборота вместе с учреждениями", "detail": "12 торговых представителей по областям, двое в Минске. Около 80% продаж делают постоянные клиенты", "at": "t3 01:40–02:03, 06:52–07:05, 34:46–35:03, 04:45–04:53"}, {"what": "Розница, 9 своих магазинов", "share": "38%", "shareNote": "оборота", "detail": "Около половины покупателей с дисконтной картой по номеру телефона", "at": "t3 07:05–07:14, 62:45–63:16; t11 00:47"}, {"what": "Санатории и медучреждения", "detail": "В большинстве через тендеры и госзакупки, главный критерий цена", "at": "t3 01:34; t11 04:32–04:52"}, {"what": "Экспорт собственного бренда в Россию и Казахстан", "detail": "Через дистрибьюторов", "at": "t3 02:42–02:45, 04:07–04:12"}, {"what": "Маркетплейсы Wildberries и Ozon", "detail": "На Яндекс Маркете продаёт российский дистрибьютор", "at": "t3 03:58–04:07"}], "fragments": [{"id": "f-newclients", "title": "Поиск новых клиентов", "text": "Между рейсами торговый представитель обходит салоны и точки, которые с компанией не работают. Мастеров на дому находят в основном через соцсети", "at": "t3 05:04–05:38, 13:39–13:50"}, {"id": "f-plan", "title": "План продаж", "text": "В начале месяца торговому представителю ставят план продаж. Кто ставит и на чём основан, не названо", "at": "t3 11:34"}, {"id": "f-supply", "title": "Заказ товара у поставщиков", "text": "Раз в месяц менеджер выгружает из 1С продажи и остатки в Excel, считает по формуле со средними продажами и товаром в пути, правит позиции вручную, сверяет подтверждение и счёт поставщика. От заказа до склада около месяца", "at": "t3 14:09–15:16, 54:44–57:50"}, {"id": "f-product", "title": "Новый продукт своего бренда", "text": "Запрос образцов у завода, тесты технологами в штате, одобрение, макет этикетки и упаковки с дизайнерами", "at": "t3 24:13–25:24"}, {"id": "f-retail", "title": "Розница и дисконт", "text": "Рассылки в Viber держателям карт, поздравление с днём рождения и приглашение на скидку", "at": "t3 21:40–21:54, 62:45–63:16"}, {"id": "f-msg", "title": "Рассылка акций в мессенджеры", "text": "Каждая акция и описание новинки уходят клиентам в мессенджеры. Кто и как рассылает, в записи неразборчиво", "at": "t3 39:41–40:16"}, {"id": "f-smm", "title": "Соцсети", "text": "Ведут Instagram, начали канал в Max для России", "at": "t3 37:45–37:57"}, {"id": "f-import", "title": "Ввоз товара", "text": "Из-за границы везут обычные перевозчики на склад в Минске, по Беларуси развозят сами", "at": "t3 16:09–16:27"}], "wishes": [{"text": "Помощь ИИ в маркетинге. Названо первым приоритетом", "at": "t3 35:50–36:12", "kind": "намерение"}, {"text": "Модель заказа товара у поставщиков на истории продаж за 5 лет", "at": "t3 45:56–46:27", "kind": "намерение"}, {"text": "Агент по экспорту: поиск потенциальных дистрибьюторов и первое письмо. Уже пробовали", "at": "t3 25:54–26:38", "kind": "намерение"}, {"text": "Агент-технолог: чат с ответами парикмахерам по продуктам в любое время. Уже пробовали", "at": "t3 26:38–27:37", "kind": "намерение"}, {"text": "Анализ прошлых тендеров и подсказка цены", "at": "t3 50:02–50:41", "kind": "намерение"}, {"text": "Напоминание держателям дисконта перед сгоранием скидки", "at": "t3 64:29–65:13", "kind": "идея со стороны Mary, клиент не подтверждал"}, {"text": "Онбординг новых продавцов в ассортимент", "at": "t3 66:41–66:51", "kind": "намерение"}], "queue": [{"key": "q-list", "scope": "знакомство", "text": "Что ещё у компании покупают или заказывают, чего нет в перечне?", "status": "задан"}, {"key": "q-warehouse", "scope": "путь 1.1", "text": "Кто и как собирает заказ на складе между отгрузочным листом и выездом машины", "status": "ждёт"}, {"key": "q-finish", "scope": "путь 1.1", "text": "Чем заканчивается поставка: оплата, документы, приёмка. Сюда же счёт", "status": "ждёт"}, {"key": "q-minsk", "scope": "путь 1.1", "text": "Отличается ли путь для клиентов в Минске", "status": "ждёт"}], "deferred": ["Брак и возвраты: названы как существующий процесс, без описания (t3 23:48)", "Категории клиентов и тарифы (t3 04:40)", "Что входит в оставшиеся 20% оборота сверх опта 42% и розницы 38%"]};
-var W = 208, H = 64, open = {}, sel = null;
+var D = {"src": {"t3": "Запись встречи", "t11": "Запись встречи, второе устройство"}, "depts": {"sales": {"name": "Оптовые заказы · торговый представитель", "short": "Оптовые заказы", "color": "#C24E3B"}, "mkt": {"name": "Маркетинг", "short": "Маркетинг", "color": "#D9577A"}, "ship": {"name": "Доставка · водители", "short": "Доставка", "color": "#7A8A2C"}}, "nodes": [{"id": "a-contact", "dept": "sales", "title": "Связаться с клиентом перед машиной", "note": "Визит в салон или переписка в мессенджере за несколько дней до рейса. Машина в регион ходит два раза в месяц", "grounds": [{"source": "t3", "at": "11:07–11:28", "quote": "либо прийти, либо это общение мессенджер… два раза в месяц ходит сюда машина, соответственно, вот накануне машины, за несколько дней", "kind": "текущая практика"}], "short": "Визит или мессенджер за несколько дней до рейса", "chips": [["crm", "2 раза в месяц"]]}, {"id": "a-order", "dept": "sales", "title": "Собрать заказ клиента", "stage": true, "note": "Свёрнутый этап. Внутри пять действий одного торгового представителя", "grounds": [{"source": "t3", "at": "12:39–13:01", "quote": "он взял заявку, он набрал заказ… таким образом он собирает заказы", "kind": "текущая практика"}], "short": "Заявка, акция месяца, заказ в 1С, замена, счёт", "chips": []}, {"id": "a-take", "dept": "sales", "parent": "a-order", "title": "Принять заявку", "grounds": [{"source": "t3", "at": "12:39", "quote": "он взял заявку, он набрал заказ", "kind": "текущая практика"}], "short": "Клиент называет, что ему нужно", "chips": []}, {"id": "a-promo", "dept": "sales", "parent": "a-order", "title": "Предложить акцию месяца", "note": "Фраза в записи неразборчива, смысл восстановлен по контексту", "grounds": [{"source": "t3", "at": "12:55–13:01", "quote": "каждый месяц он брал [акционное] предложение, то есть он должен обязательно проработать", "kind": "текущая практика"}], "short": "Каждый месяц новое акционное предложение", "chips": [["fog", "неразборчиво"]]}, {"id": "a-1c", "dept": "sales", "parent": "a-order", "title": "Набрать заказ в 1С", "note": "1С Торговля 8.3. Бухгалтерия ведётся отдельно", "grounds": [{"source": "t3", "at": "11:56–12:04", "quote": "каждого клиента заказ 1С", "kind": "текущая практика"}, {"source": "t3", "at": "12:16", "quote": "у нас 1С Торговля, версия, по-моему, 8.3", "kind": "текущая практика"}], "short": "1С Торговля 8.3, бухгалтерия отдельно", "chips": [["crm", "1С"]]}, {"id": "a-swap", "dept": "sales", "parent": "a-order", "title": "Предложить замену, если нет в наличии", "grounds": [{"source": "t3", "at": "12:44–12:51", "quote": "бывает в моменте что нет наличия, значит его обязательство [из]вести клиента, что это нет наличия, предложить то, чем он может заменить", "kind": "текущая практика"}], "short": "Сообщить клиенту и предложить, чем заменить", "chips": [["cond", "если нет в наличии"]]}, {"id": "a-bill", "dept": "sales", "parent": "a-order", "title": "Отправить счёт, если нужен", "note": "Запись в этом месте неразборчива. Когда счёт нужен и кто его выставляет, не подтверждено", "grounds": [{"source": "t3", "at": "12:04–12:08", "quote": "если нужно счетом отправляет", "kind": "текущая практика"}], "short": "Когда счёт нужен, на встрече не уточнили", "chips": [["cond", "если нужен"], ["fog", "неразборчиво"]]}, {"id": "a-list", "dept": "sales", "title": "Составить отгрузочный лист на машину", "note": "Список клиентов, сделавших заказ в этот рейс, с формой оплаты, адресом и телефоном", "grounds": [{"source": "t3", "at": "13:01–13:23", "quote": "составляет… лист, [в который] писать клиентов, которые сделали в эту машину заказ, и эта машина уходит", "kind": "текущая практика"}, {"source": "t11", "at": "11:58–12:07", "quote": "все эти клиенты, которые сделали [заказ] в эту машину… форма оплаты, какой адрес, телефон и так далее", "kind": "текущая практика"}], "short": "Клиенты рейса, форма оплаты, адрес, телефон", "chips": [["crm", "на каждый рейс"]]}, {"id": "a-mkt", "dept": "mkt", "title": "Разработать акции на месяц", "note": "Отдельные предложения для опта, розницы и экспорта. Основание выбора: статистика продаж", "grounds": [{"source": "t3", "at": "36:56–37:17", "quote": "ежемесячные, должны разработать акционные предложения, например, отдельные для опта, отдельные для [розницы], отдельные для экспорта… основанием является статистика", "kind": "текущая практика"}], "short": "Отдельно для опта, розницы и экспорта", "chips": [["crm", "каждый месяц"]]}, {"id": "a-ship", "dept": "ship", "title": "Развезти заказы по городам", "note": "Свой водитель в штате и наёмные. Маршрут водитель строит сам по отгрузочному листу", "grounds": [{"source": "t3", "at": "16:15–16:27", "quote": "по РБ развозим, у нас есть свой водитель в штате и остальные наём[ные]", "kind": "текущая практика"}, {"source": "t3", "at": "17:08–17:21", "quote": "смотрится отгрузочный лист, все понимают, какие города… водители сами прекрасно знают, они едут по пути следования", "kind": "текущая практика"}], "short": "Свой водитель и наёмные, маршрут строят сами", "chips": []}], "edges": [{"id": "e-contact-order", "from": "a-contact", "to": "a-order", "toX": "a-take", "label": "заявка клиента", "type": "последовательность", "grounds": [{"source": "t3", "at": "11:07–12:39", "quote": "накануне машины… он взял заявку", "kind": "текущая практика"}]}, {"id": "e-mkt-order", "from": "a-mkt", "to": "a-order", "toX": "a-promo", "label": "акции для опта", "type": "данные", "grounds": [{"source": "t3", "at": "12:55–13:01", "quote": "каждый месяц он брал [акционное] предложение", "kind": "текущая практика"}, {"source": "t3", "at": "36:56–37:07", "quote": "акционные предложения… отдельные для опта", "kind": "текущая практика"}]}, {"id": "e-order-list", "from": "a-order", "fromX": "a-1c", "to": "a-list", "label": "заказы на рейс", "type": "последовательность", "grounds": [{"source": "t3", "at": "13:01–13:23", "quote": "таким образом он собирает заказы и составляет… лист", "kind": "текущая практика"}]}, {"id": "e-list-ship", "from": "a-list", "to": "a-ship", "label": "отгрузочный лист", "type": "данные", "grounds": [{"source": "t3", "at": "17:08–17:17", "quote": "смотрится отгрузочный лист, все понимают, какие города", "kind": "текущая практика"}]}, {"id": "e-take-1c", "from": "a-take", "to": "a-1c", "inner": true, "label": "заявка", "type": "последовательность", "grounds": [{"source": "t3", "at": "12:39", "quote": "он взял заявку, он набрал заказ", "kind": "текущая практика"}]}, {"id": "e-promo-1c", "from": "a-promo", "to": "a-1c", "inner": true, "label": "позиции по акции", "type": "данные", "grounds": [{"source": "t3", "at": "12:55–13:01", "quote": "должен обязательно проработать [предложение]", "kind": "текущая практика"}]}, {"id": "e-1c-swap", "from": "a-1c", "to": "a-swap", "inner": true, "label": "нет в наличии", "type": "условие", "grounds": [{"source": "t3", "at": "12:44–12:51", "quote": "бывает в моменте что нет наличия", "kind": "текущая практика"}]}, {"id": "e-1c-bill", "from": "a-1c", "to": "a-bill", "inner": true, "label": "если нужен счёт", "type": "условие", "grounds": [{"source": "t3", "at": "12:04–12:08", "quote": "если нужно счетом отправляет", "kind": "текущая практика"}]}], "products": [{"what": "Профессиональная косметика для волос, собственный бренд", "detail": "Марка принадлежит компании, производится по контракту в Италии. Только этот бренд можно продавать на экспорт", "at": "t3 02:15–02:42", "short": "Косметика для волос, свой бренд"}, {"what": "Профессиональная косметика для волос, три бренда на дистрибуции", "detail": "Два немецких и один итальянский. Права только на территории Беларуси", "at": "t3 03:26–03:33, 02:39–02:42", "short": "Косметика для волос, три бренда на дистрибуции"}, {"what": "Одноразовые изделия собственного производства", "detail": "Полотенца, воротнички, халаты. Есть медрегистрация. Около 20% оптовых продаж", "at": "t3 01:22–01:37, 07:19–07:32", "short": "Одноразовые изделия своего производства"}], "channels": [{"what": "Опт салонам и торговым точкам по Беларуси", "share": "42%", "shareNote": "оборота вместе с учреждениями", "detail": "12 торговых представителей по областям, двое в Минске. Около 80% продаж делают постоянные клиенты", "at": "t3 01:40–02:03, 06:52–07:05, 34:46–35:03, 04:45–04:53", "color": "#C24E3B"}, {"what": "Санатории и медучреждения", "detail": "В большинстве через тендеры и госзакупки, главный критерий цена", "at": "t3 01:34; t11 04:32–04:52", "color": "#5A57D6"}, {"what": "Розница, 9 своих магазинов", "share": "38%", "shareNote": "оборота", "detail": "Около половины покупателей с дисконтной картой по номеру телефона", "at": "t3 07:05–07:14, 62:45–63:16; t11 00:47", "color": "#0A97C2"}, {"what": "Экспорт собственного бренда в Россию и Казахстан", "detail": "Через дистрибьюторов", "at": "t3 02:42–02:45, 04:07–04:12", "color": "#8A4DC4"}, {"what": "Маркетплейсы Wildberries и Ozon", "detail": "На Яндекс Маркете продаёт российский дистрибьютор", "at": "t3 03:58–04:07", "color": "#8A4DC4"}], "fragments": [{"id": "f-newclients", "title": "Поиск новых клиентов", "text": "Между рейсами торговый представитель обходит салоны и точки, которые с компанией не работают. Мастеров на дому находят в основном через соцсети", "at": "t3 05:04–05:38, 13:39–13:50", "color": "#E5822A"}, {"id": "f-plan", "title": "План продаж", "text": "В начале месяца торговому представителю ставят план продаж. Кто ставит и на чём основан, не названо", "at": "t3 11:34", "color": "#E5822A"}, {"id": "f-supply", "title": "Заказ товара у поставщиков", "text": "Раз в месяц менеджер выгружает из 1С продажи и остатки в Excel, считает по формуле со средними продажами и товаром в пути, правит позиции вручную, сверяет подтверждение и счёт поставщика. От заказа до склада около месяца", "at": "t3 14:09–15:16, 54:44–57:50", "color": "#A57A43"}, {"id": "f-product", "title": "Новый продукт своего бренда", "text": "Запрос образцов у завода, тесты технологами в штате, одобрение, макет этикетки и упаковки с дизайнерами", "at": "t3 24:13–25:24", "color": "#119E8D"}, {"id": "f-retail", "title": "Розница и дисконт", "text": "Рассылки в Viber держателям карт, поздравление с днём рождения и приглашение на скидку", "at": "t3 21:40–21:54, 62:45–63:16", "color": "#0A97C2"}, {"id": "f-msg", "title": "Рассылка акций в мессенджеры", "text": "Каждая акция и описание новинки уходят клиентам в мессенджеры. Кто и как рассылает, в записи неразборчиво", "at": "t3 39:41–40:16", "color": "#D9577A"}, {"id": "f-smm", "title": "Соцсети", "text": "Ведут Instagram, начали канал в Max для России", "at": "t3 37:45–37:57", "color": "#D9577A"}, {"id": "f-import", "title": "Ввоз товара", "text": "Из-за границы везут обычные перевозчики на склад в Минске, по Беларуси развозят сами", "at": "t3 16:09–16:27", "color": "#7A8A2C"}], "wishes": [{"text": "Помощь ИИ в маркетинге", "tag": "первый приоритет"}, {"text": "Модель заказа товара у поставщиков на истории продаж за 5 лет", "tag": ""}, {"text": "Агент по экспорту: поиск дистрибьюторов и первое письмо", "tag": "уже пробовали"}, {"text": "Агент-технолог: ответы парикмахерам по продуктам в любое время", "tag": "уже пробовали"}, {"text": "Анализ прошлых тендеров и подсказка цены", "tag": ""}, {"text": "Напоминание держателям дисконта перед сгоранием скидки", "tag": "идея Mary, клиент не подтверждал"}, {"text": "Онбординг новых продавцов в ассортимент", "tag": ""}], "queue": [{"key": "q-list", "scope": "знакомство", "text": "Что ещё у компании покупают или заказывают, чего нет в перечне?", "status": "задан"}, {"key": "q-warehouse", "scope": "путь 1.1", "text": "Кто и как собирает заказ на складе между отгрузочным листом и выездом машины", "status": "ждёт"}, {"key": "q-finish", "scope": "путь 1.1", "text": "Чем заканчивается поставка: оплата, документы, приёмка. Сюда же счёт", "status": "ждёт"}, {"key": "q-minsk", "scope": "путь 1.1", "text": "Отличается ли путь для клиентов в Минске", "status": "ждёт"}], "deferred": ["Брак и возвраты: процесс есть, но не описан", "Категории клиентов и их условия", "Что входит в оставшиеся 20% оборота"], "gaps": [["Чем заканчивается поставка", "Оплата и приёмка на встрече не описаны"], ["Сборка заказа на складе", "Между отгрузочным листом и выездом машины"], ["Когда нужен счёт", "Фраза в записи неразборчива"]]};
+var W = 264, H = 132, GX = 84, open = {}, sel = null;
 var cv = document.getElementById("cv"), sv = document.getElementById("sv"), side = document.getElementById("side");
+var ICON = { sales: '<path d="M4 5h16v11H9l-5 4z"/>', mkt: '<path d="M4 10v4h3l6 4V6l-6 4zM17 9a4 4 0 0 1 0 6"/>', ship: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM17 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/>' };
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 function byId(id) { return D.nodes.filter(function (n) { return n.id === id; })[0]; }
+function svg(k) { return '<svg viewBox="0 0 24 24">' + ICON[k] + '</svg>'; }
+function chips(n) { return (n.chips || []).map(function (c) { return '<span class="chipx ' + c[0] + '">' + esc(c[1]) + '</span>'; }).join(""); }
 
-/* раскладка: общий ход слева направо, раскрытый этап занимает две строки на своём месте */
 function layout() {
-  var x = 20, yS = 150, P = {}, ex = open["a-order"];
-  P["a-contact"] = [x, yS]; x += W + 96;
+  var x = 0, y = 46, P = {}, ex = open["a-order"], RY = H + 44;
+  P["a-contact"] = [x, ex ? y + 40 : y]; x += W + GX;
   if (ex) {
-    P["a-take"] = [x, yS]; P["a-promo"] = [x, yS + 112];
-    P["a-1c"] = [x + W + 96, yS]; P["a-swap"] = [x + W + 96, yS + 112];
-    P["a-bill"] = [x + 2 * (W + 96), yS + 112];
-    P.group = [x - 16, yS - 40, 3 * W + 2 * 96 + 32, 112 + H + 56];
-    x += 3 * W + 2 * 96 + 112;
-  } else { P["a-order"] = [x, yS]; x += W + 96; }
-  P["a-list"] = [x, yS]; x += W + 150;
-  P["a-ship"] = [x, yS]; x += W + 230;
-  P.end = [x, yS + 12];
-  P["a-mkt"] = [ex ? P["a-promo"][0] : P["a-order"][0], yS + (ex ? 330 : 190)];
+    x += 16;
+    P["a-take"] = [x, y + 40]; P["a-promo"] = [x, y + 40 + RY];
+    P["a-1c"] = [x + W + GX, y + 40]; P["a-swap"] = [x + W + GX, y + 40 + RY];
+    P["a-bill"] = [x + 2 * (W + GX), y + 40 + RY];
+    P.grp = [x - 16, y, 3 * W + 2 * GX + 32, 40 + RY + H + 16];
+    x += 3 * W + 2 * GX + 16 + GX;
+    P["a-list"] = [x, y + 40];
+  } else { P["a-order"] = [x, y]; x += W + GX; P["a-list"] = [x, y]; }
+  var ly = P["a-list"][1]; x += W + 120;
+  P["a-ship"] = [x, ly]; x += W + 200;
+  P.end = [x, ly + H / 2 - 15];
+  P["a-mkt"] = [ex ? P["a-promo"][0] : P["a-order"][0], (ex ? P.grp[1] + P.grp[3] : y + H) + 110];
   return P;
 }
 function visible() { return D.nodes.filter(function (n) { return n.parent ? open[n.parent] : !open[n.id]; }); }
 function ends(e) {
-  var a = e.from, b = e.to;
-  if (e.inner) return open["a-order"] ? [a, b] : null;
-  if (open["a-order"]) { a = e.fromX || a; b = e.toX || b; }
-  return [a, b];
+  if (e.inner) return open["a-order"] ? [e.from, e.to] : null;
+  return open["a-order"] ? [e.fromX || e.from, e.toX || e.to] : [e.from, e.to];
 }
 function anchor(P, a, b) {
   var A = P[a], B = P[b], dx = B[0] - A[0], dy = B[1] - A[1];
-  if (Math.abs(dx) >= Math.abs(dy) * .8 && dx > 0) return [A[0] + W, A[1] + H / 2, B[0], B[1] + H / 2, "h"];
+  if (dx > W * .5) return [A[0] + W, A[1] + H / 2, B[0], B[1] + H / 2, "h"];
   if (dy > 0) return [A[0] + W / 2, A[1] + H, B[0] + W / 2, B[1], "v"];
   return [A[0] + W / 2, A[1], B[0] + W / 2, B[1] + H, "v"];
 }
 function draw() {
-  var P = layout(), vis = visible(), h = "", maxX = 0, maxY = 0;
-  var near = {}, hotE = {};
-  D.edges.forEach(function (e) { var p = ends(e); if (!p || !sel) return; if (p[0] === sel || p[1] === sel) { near[p[0]] = near[p[1]] = 1; hotE[e.id] = 1; } });
+  var P = layout(), vis = visible(), h = "", maxX = 0, maxY = 0, near = {}, hot = {};
+  D.edges.forEach(function (e) { var p = ends(e); if (!p || !sel) return; if (p[0] === sel || p[1] === sel) { near[p[0]] = near[p[1]] = 1; hot[e.id] = 1; } });
   if (sel) near[sel] = 1;
-  /* области отделов */
   Object.keys(D.depts).forEach(function (k) {
     var ns = vis.filter(function (n) { return n.dept === k; }); if (!ns.length) return;
-    var x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0;
-    ns.forEach(function (n) { var p = P[n.id]; x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0] + W); y1 = Math.max(y1, p[1] + H); });
-    if (k === "sales" && P.group) { y0 = Math.min(y0, P.group[1]); y1 = Math.max(y1, P.group[1] + P.group[3]); }
+    var x0 = 1e9, x1 = 0, y0 = 1e9;
+    ns.forEach(function (n) { var p = P[n.id]; x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0] + W); y0 = Math.min(y0, p[1]); });
+    if (k === "sales" && P.grp) y0 = Math.min(y0, P.grp[1]);
     var dim = sel && !ns.some(function (n) { return near[n.id]; });
-    h += '<div class="lane' + (dim ? " is-dim" : "") + '" style="left:' + (x0 - 20) + 'px;top:' + (y0 - 54) + 'px;width:' + (x1 - x0 + 40) + 'px;height:' + (y1 - y0 + 74) + 'px"><b style="background:' + D.depts[k].color + '">' + esc(D.depts[k].name) + '</b></div>';
-    maxX = Math.max(maxX, x1 + 40); maxY = Math.max(maxY, y1 + 40);
+    h += '<div class="deph' + (dim ? " dim" : "") + '" style="--h:' + D.depts[k].color + ';left:' + x0 + 'px;top:' + (y0 - 46) + 'px;width:' + (x1 - x0) + 'px">' + svg(k) + '<b>' + esc(D.depts[k].name) + '</b><span>' + ns.length + '</span></div>';
   });
-  if (P.group) h += '<div class="group" style="--c:' + D.depts.sales.color + ';left:' + P.group[0] + 'px;top:' + P.group[1] + 'px;width:' + P.group[2] + 'px;height:' + P.group[3] + 'px"><span>Собрать заказ клиента</span><button class="plus" data-x="a-order" title="Свернуть">−</button></div>';
+  if (P.grp) h += '<div class="grp" style="--h:' + D.depts.sales.color + ';left:' + P.grp[0] + 'px;top:' + P.grp[1] + 'px;width:' + P.grp[2] + 'px;height:' + P.grp[3] + 'px"><b>Собрать заказ клиента · ход работы</b><button type="button" data-x="a-order">Свернуть</button></div>';
   vis.forEach(function (n) {
-    var p = P[n.id], c = D.depts[n.dept].color;
-    h += '<div class="node' + (n.parent ? " is-sub" : "") + (sel === n.id ? " is-sel" : "") + (sel && !near[n.id] ? " is-dim" : "") + '" data-id="' + n.id + '" style="--c:' + c + ';left:' + p[0] + 'px;top:' + p[1] + 'px">' + esc(n.title) + (n.stage ? '<button class="plus" data-x="' + n.id + '" title="Раскрыть ход работы">+</button>' : '') + '</div>';
+    var p = P[n.id], kids = D.nodes.filter(function (c) { return c.parent === n.id; }).length;
+    h += '<div class="gc' + (sel === n.id ? " sel" : "") + (sel && !near[n.id] ? " dim" : "") + '" data-id="' + n.id + '" style="--h:' + D.depts[n.dept].color + ';left:' + p[0] + 'px;top:' + p[1] + 'px"><div class="gh">' + svg(n.dept) + '<span>' + esc(D.depts[n.dept].short) + '</span>' + (kids ? '<i class="gn">' + kids + '</i>' : '') + '</div><div class="gb"><div class="gt">' + esc(n.title) + '</div>' + (n.short ? '<div class="gd">' + esc(n.short) + '</div>' : '') + '<div class="gx">' + chips(n) + '</div></div>' + (n.stage ? '<button type="button" class="more" data-x="' + n.id + '">Раскрыть</button>' : '') + '</div>';
+    maxX = Math.max(maxX, p[0] + W); maxY = Math.max(maxY, p[1] + H);
   });
-  h += '<div class="end' + (sel && sel !== "a-ship" ? " is-dim" : "") + '" style="left:' + P.end[0] + 'px;top:' + P.end[1] + 'px">Заказ у клиента</div>';
-  maxX = Math.max(maxX, P.end[0] + 170);
-  /* стрелки */
+  h += '<div class="endp' + (sel && sel !== "a-ship" ? " dim" : "") + '" style="left:' + P.end[0] + 'px;top:' + P.end[1] + 'px">Заказ у клиента</div>';
+  maxX = Math.max(maxX, P.end[0] + 150);
   var w = "", tags = "";
-  function wire(x1, y1, x2, y2, dir, cls, label) {
-    var d = dir === "h" ? "M" + x1 + " " + y1 + " C" + (x1 + (x2 - x1) / 2) + " " + y1 + " " + (x1 + (x2 - x1) / 2) + " " + y2 + " " + (x2 - 2) + " " + y2
-                        : "M" + x1 + " " + y1 + " C" + x1 + " " + (y1 + (y2 - y1) / 2) + " " + x2 + " " + (y1 + (y2 - y1) / 2) + " " + x2 + " " + (y2 + (y2 > y1 ? -2 : 2));
-    w += '<path class="wire ' + cls + '" d="' + d + '" marker-end="url(#ar)"/>';
-    if (label) tags += '<span class="tag ' + cls + '" style="left:' + (x1 + x2) / 2 + 'px;top:' + (y1 + y2) / 2 + 'px">' + esc(label) + '</span>';
+  function wire(a, cls, mk, label) {
+    var x1 = a[0], y1 = a[1], x2 = a[2], y2 = a[3], m, d;
+    if (a[4] === "h") { m = x1 + (x2 - x1) / 2; d = "M" + x1 + " " + y1 + " C" + m + " " + y1 + " " + m + " " + y2 + " " + (x2 - 2) + " " + y2; }
+    else { m = y1 + (y2 - y1) / 2; d = "M" + x1 + " " + y1 + " C" + x1 + " " + m + " " + x2 + " " + m + " " + x2 + " " + (y2 + (y2 > y1 ? -2 : 2)); }
+    w += '<path class="wire ' + cls + '" d="' + d + '" marker-end="url(#' + mk + ')"/>';
+    if (label) tags += '<span class="wl ' + cls + '" style="left:' + (x1 + x2) / 2 + 'px;top:' + (y1 + y2) / 2 + 'px">' + esc(label) + '</span>';
   }
   D.edges.forEach(function (e) {
-    var p = ends(e); if (!p) return; var a = anchor(P, p[0], p[1]);
-    wire(a[0], a[1], a[2], a[3], a[4], (e.type === "условие" ? "is-cond " : "") + (hotE[e.id] ? "is-hot" : sel ? "is-dim" : ""), e.label);
+    var p = ends(e); if (!p) return; var c = e.type === "условие";
+    wire(anchor(P, p[0], p[1]), (c ? "c " : "") + (sel && !hot[e.id] ? "dim" : ""), c ? "ac" : "am", e.label);
   });
-  var s = P["a-ship"]; wire(s[0] + W, s[1] + H / 2, P.end[0], s[1] + H / 2, "h", "is-open" + (sel && sel !== "a-ship" ? " is-dim" : ""), "оплата и приёмка не описаны");
-  cv.querySelectorAll(".lane,.node,.end,.tag,.group").forEach(function (x) { x.remove(); });
+  var s = P["a-ship"]; wire([s[0] + W, s[1] + H / 2, P.end[0], s[1] + H / 2, "h"], "g" + (sel && sel !== "a-ship" ? " dim" : ""), "ag", "оплата и приёмка не описаны");
+  cv.querySelectorAll(".deph,.gc,.endp,.wl,.grp").forEach(function (x) { x.remove(); });
   cv.insertAdjacentHTML("beforeend", h + tags);
   sv.querySelectorAll("path.wire").forEach(function (x) { x.remove(); });
   sv.insertAdjacentHTML("beforeend", w);
-  cv.style.width = maxX + 40 + "px"; cv.style.height = maxY + 40 + "px";
-  sv.setAttribute("width", maxX + 40); sv.setAttribute("height", maxY + 40);
-  document.getElementById("bAll").textContent = open["a-order"] ? "Свернуть этапы" : "Раскрыть этапы";
+  cv.style.width = maxX + "px"; cv.style.height = maxY + "px";
+  document.getElementById("bAll").textContent = open["a-order"] ? "Свернуть этап" : "Раскрыть этап";
 }
-function grounds(a) { return a.map(function (g) { return '<div class="gr"><b>' + esc(D.src[g.source]) + ' · ' + esc(g.at) + ' · ' + esc(g.kind) + '</b>«' + esc(g.quote) + '»</div>'; }).join(""); }
-function list(a) { return a.map(function (x) { return '<div class="it"><b>' + esc(x.what || x.title || x.text) + '</b>' + (x.detail || (x.title && x.text) ? '<span>' + esc(x.detail || x.text) + '</span>' : '') + (x.kind ? '<span>' + esc(x.kind) + '</span>' : '') + (x.at ? '<small>' + esc(x.at) + '</small>' : '') + '</div>'; }).join(""); }
-function overview() {
-  function cards(a, cls) { return '<div class="ov__grid">' + a.map(function (x) { return '<div class="card' + (cls ? " " + cls : "") + '">' + (x.share ? '<strong>' + esc(x.share) + '</strong><em>' + esc(x.shareNote) + '</em>' : '') + '<b>' + esc(x.what || x.title) + '</b><span>' + esc(x.detail || x.text) + '</span></div>'; }).join("") + '</div>'; }
-  document.getElementById("ovIn").innerHTML = '<div class="ov__top"><div><h2>Обзор компании</h2><p>Что подтверждено на встрече. Откуда каждый вывод, видно по клику на блок карты</p></div><button class="ov__x" id="ovX" type="button">Вернуться к карте</button></div>' +
-    '<h3>Что продают</h3>' + cards(D.products) +
-    '<h3>Кому и как</h3>' + cards(D.channels) +
-    '<h3>Подтверждено, но пока вне карты</h3>' + cards(D.fragments) +
-    '<h3>Чего хочет клиент</h3><div class="wl">' + D.wishes.map(function (w) { return '<div><span>' + esc(w.text) + '</span>' + (w.kind !== "намерение" ? '<small>' + esc(w.kind) + '</small>' : '') + '</div>'; }).join("") + '</div>' +
-    '<h3>Осталось выяснить</h3><div class="ov__grid">' + D.queue.map(function (q) { return '<div class="card card--q"><i>' + esc(q.scope) + '</i><b>' + esc(q.text) + '</b></div>'; }).join("") + D.deferred.map(function (t) { return '<div class="card card--q"><i>отложено</i><b>' + esc(t) + '</b></div>'; }).join("") + '</div>';
-  document.getElementById("ovX").onclick = function () { toggleOv(false); };
-}
-function toggleOv(on) {
-  var ov = document.getElementById("ov"); ov.hidden = !on; if (on) { overview(); ov.scrollTop = 0; }
-  document.getElementById("bInfo").classList.toggle("is-on", on);
-  document.getElementById("bInfo").textContent = on ? "Вернуться к карте" : "Обзор компании";
-}
+function quotes(a) { return a.map(function (g) { return '<div class="box dark"><p>«' + esc(g.quote) + '»</p><small>' + esc(D.src[g.source]) + ' · ' + esc(g.at) + '</small></div>'; }).join(""); }
 function panel() {
   if (!sel) {
-    side.innerHTML = '<h2>Путь 1.1</h2><p>Оптовая поставка постоянному клиенту в регионе</p>' +
-      '<h3>На карте</h3><div class="sum"><b>' + D.nodes.length + ' действий в трёх отделах</b><span>У каждого блока и стрелки есть цитата из записи</span></div>' +
-      '<h3>Не подтверждено</h3>' + [["Чем заканчивается поставка", "Оплата и приёмка на встрече не описаны"], ["Сборка заказа на складе", "Между отгрузочным листом и выездом машины"], ["Когда нужен счёт", "Фраза в записи неразборчива"]].map(function (x) { return '<div class="sum sum--gap"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join("") +
-      '<h3>Следующий вопрос</h3><div class="sum"><b>' + esc(D.queue[0].text) + '</b></div>' +
-      '<p class="hint">Нажмите на блок, чтобы увидеть, откуда он взялся и с чем связан</p>';
+    side.style.setProperty("--h", "transparent");
+    side.innerHTML = '<div class="crumb">Первый путь клиента</div><h2>Оптовая поставка постоянному клиенту</h2><p class="lead">Салон или торговая точка в регионе. Машина ходит два раза в месяц, заказ собирает торговый представитель.</p>' +
+      '<h4>Что уже на карте</h4><div class="box"><span class="bt">' + D.nodes.length + ' действий в трёх отделах</span><p>У каждого блока и каждой стрелки есть цитата из записи встречи.</p></div>' +
+      '<h4>Что не подтверждено</h4>' + D.gaps.map(function (x) { return '<div class="box pain"><span class="bt">' + esc(x[0]) + '</span><p>' + esc(x[1]) + '</p></div>'; }).join("") +
+      '<h4>Следующий вопрос</h4><div class="box q"><span class="bt">' + esc(D.queue[0].text) + '</span><p>После него по этому пути останется до 3 вопросов.</p></div>';
     return;
   }
-  var n = byId(sel), ins = [], outs = [];
-  D.edges.forEach(function (e) { var p = ends(e); if (!p) return; if (p[1] === sel) ins.push([byId(p[0]).title, e]); if (p[0] === sel) outs.push([byId(p[1]).title, e]); });
-  function io(a) { return a.length ? a.map(function (x) { return '<div class="it"><b>' + esc(x[0]) + '</b><span>' + esc(x[1].label) + ' · ' + esc(x[1].type) + '</span>' + grounds(x[1].grounds) + '</div>'; }).join("") : '<p>Не подтверждено</p>'; }
-  side.innerHTML = '<span class="chip" style="background:' + D.depts[n.dept].color + '">' + esc(D.depts[n.dept].name) + '</span><h2>' + esc(n.title) + '</h2>' + (n.note ? '<p>' + esc(n.note) + '</p>' : '') +
-    '<h3>Основание</h3>' + grounds(n.grounds) + '<h3>Что приходит</h3>' + io(ins) + '<h3>Что уходит дальше</h3>' + io(outs);
+  var n = byId(sel), ins = [], outs = [], d = D.depts[n.dept];
+  D.edges.forEach(function (e) { var p = ends(e); if (!p) return; if (p[1] === sel) ins.push([byId(p[0]), e]); if (p[0] === sel) outs.push([byId(p[1]), e]); });
+  function io(a) { return a.length ? a.map(function (x) { return '<button type="button" class="lnk" data-go="' + x[0].id + '"><div class="box"><span class="bt">' + esc(x[0].title) + '</span><p>' + esc(x[1].label) + '</p></div></button>'; }).join("") : '<div class="empty">На встрече не описано</div>'; }
+  side.style.setProperty("--h", d.color);
+  side.innerHTML = '<div class="crumb"><i></i>' + esc(d.name) + '</div><h2>' + esc(n.title) + '</h2><div class="tags">' + chips(n) + '</div>' + (n.note ? '<p class="lead">' + esc(n.note) + '.</p>' : '') +
+    '<h4>Откуда это известно</h4>' + quotes(n.grounds) + '<h4>Откуда приходит</h4>' + io(ins) + '<h4>Куда передаёт</h4>' + (sel === "a-ship" ? '<div class="box pain"><span class="bt">Дальше не описано</span><p>Оплата и приёмка заказа на встрече не прозвучали.</p></div>' : io(outs));
+}
+function overview() {
+  function h3(t, n) { return '<h3>' + t + (n ? '<em>' + n + '</em>' : '') + '</h3>'; }
+  document.getElementById("ovIn").innerHTML = '<h2>Что мы знаем о компании</h2><p class="sub">Собрано по записи встречи. Здесь только то, что на ней прозвучало, без догадок.</p>' +
+    h3("Что продают") + '<div class="g3">' + D.products.map(function (x) { return '<div class="oc"><b>' + esc(x.short) + '</b><p>' + esc(x.detail) + '</p></div>'; }).join("") + '</div>' +
+    h3("Откуда выручка") + '<div class="split"><div class="a" style="width:42%">42%</div><div class="b" style="width:38%">38%</div><div class="c" style="width:20%">20%</div></div>' +
+    '<div class="splitk"><span><i style="background:#C24E3B"></i>Опт вместе с учреждениями</span><span><i style="background:#0A97C2"></i>9 своих магазинов</span><span><i style="background:rgba(73,79,92,.25)"></i>Остальное на встрече не назвали</span></div>' +
+    '<div class="g3">' + D.channels.map(function (x) { return '<div class="oc t" style="--h:' + x.color + '"><b>' + esc(x.what) + '</b><p>' + esc(x.detail) + '</p></div>'; }).join("") + '</div>' +
+    h3("Чего хочет клиент", "как называли на встрече") + '<div class="wish">' + D.wishes.map(function (w, i) { return '<div><i>' + (i + 1) + '</i><span>' + esc(w.text) + '</span>' + (w.tag ? '<small>' + esc(w.tag) + '</small>' : '') + '</div>'; }).join("") + '</div>' +
+    h3("Процессы, которые ещё не на карте", "подтверждены на встрече, разберём следующими") + '<div class="g4">' + D.fragments.map(function (x) { return '<div class="oc t" style="--h:' + x.color + '"><b>' + esc(x.title) + '</b><p>' + esc(x.text) + '</p></div>'; }).join("") + '</div>' +
+    h3("Что осталось выяснить") + '<div class="g3">' + D.queue.map(function (q) { return '<div class="oc sunk"><span class="k">' + esc(q.scope) + '</span><b>' + esc(q.text) + '</b></div>'; }).join("") + D.deferred.map(function (t) { return '<div class="oc sunk"><span class="k">отложено</span><b>' + esc(t) + '</b></div>'; }).join("") + '</div>';
+}
+function view(ov) {
+  document.getElementById("ov").hidden = !ov; document.getElementById("stage").hidden = ov; side.hidden = ov;
+  document.getElementById("bar").style.display = ov ? "none" : ""; document.getElementById("bAll").style.display = ov ? "none" : "";
+  document.getElementById("tMap").setAttribute("aria-selected", !ov); document.getElementById("tOv").setAttribute("aria-selected", ov);
+  if (ov) { overview(); document.getElementById("ov").scrollTop = 0; }
 }
 function render() { draw(); panel(); }
 cv.addEventListener("click", function (e) {
   var x = e.target.closest("[data-x]");
-  if (x) { var k = x.dataset.x; open[k] = !open[k]; sel = open[k] ? null : k; render(); return; }
-  var n = e.target.closest(".node"); sel = n ? (sel === n.dataset.id ? null : n.dataset.id) : null; render();
+  if (x) { open[x.dataset.x] = !open[x.dataset.x]; sel = null; render(); return; }
+  var n = e.target.closest(".gc"); sel = n ? (sel === n.dataset.id ? null : n.dataset.id) : null; render();
 });
+side.addEventListener("click", function (e) { var b = e.target.closest("[data-go]"); if (!b) return; var n = byId(b.dataset.go); if (n.parent && !open[n.parent]) open[n.parent] = true; if (!n.parent && open[n.id]) open[n.id] = false; sel = n.id; render(); });
 document.getElementById("bAll").addEventListener("click", function () { open["a-order"] = !open["a-order"]; sel = null; render(); });
-document.getElementById("bInfo").addEventListener("click", function () { toggleOv(document.getElementById("ov").hidden); });
-document.addEventListener("keydown", function (e) { if (e.key === "Escape") toggleOv(false); });
+document.getElementById("tMap").addEventListener("click", function () { view(false); });
+document.getElementById("tOv").addEventListener("click", function () { view(true); });
+document.getElementById("nMap").textContent = D.nodes.length;
 render();
 </script>
 </body>
