@@ -32,24 +32,24 @@
 
 <main id="top">
 
-  <section class="soma soma--sh hx">
-    <div class="hx__bg" aria-hidden="true"><div class="hx__pin hx__pin--split"><img src="img/model.jpg" alt=""><img class="bw" src="img/structure.jpg" alt=""><i></i></div></div>
-    <div class="soma__top">
-      <div class="soma__brand" data-r><img src="logo-white.png" alt="Милонда"></div>
-      <div class="soma__right">
-        <h1 data-r>Технолог «Милонды» отвечает мастерам даже в&nbsp;полночь</h1>
-        <p class="lead" data-r>Помощник по&nbsp;вашим брендам в&nbsp;Telegram. Подбирает краску и&nbsp;оксид по&nbsp;техкартам, учит новых продавцов ассортименту, а&nbsp;сложные вопросы передаёт технологу.</p>
-        <dl class="soma__meta" data-r><dt>Для:</dt><dd><b>Милонда</b><small>Первая автоматизация по&nbsp;итогам аудита</small></dd></dl>
-        <div class="actions" data-r>
-          <a class="btn" href="#cabinet">Посмотреть, как работает</a>
-          <a class="link" href="../audit/">Карта процессов</a>
+  <section class="zh hx">
+    <div class="zh__mast">
+      <nav class="zh__nav" data-r><a href="#now">Как сейчас</a><a href="#cabinet">Кабинет</a><a href="#scope">Состав</a><a href="../audit/">Карта процессов</a></nav>
+      <div class="zh__word" data-r><img src="logo.png" alt=""><span>МИЛОНДА</span></div>
+      <p class="zh__side" data-r>Помощник-технолог<br>в&nbsp;Telegram</p>
+    </div>
+    <div class="zh__wrap">
+      <div class="zh__photo"><img src="img/g-hero.jpg" alt="Sergio Professional Color Care">
+        <div class="zh__txt">
+          <h1 data-r>Технолог «Милонды» отвечает мастерам даже в&nbsp;полночь</h1>
+          <p data-r>Подбирает краску и&nbsp;оксид по&nbsp;техкартам, учит новых продавцов ассортименту, а&nbsp;сложные вопросы передаёт технологу.</p>
+          <a class="zh__btn" href="#cabinet" data-r>Посмотреть, как работает</a>
         </div>
       </div>
-    </div>
     <div class="stage" data-r>
             <div class="stage__in">
-        <div class="mbp"><div class="mbp__lid"><div class="mbp__cam"></div><div class="cab" id="heroCab"></div></div><div class="mbp__base"><i></i></div></div>
-        <div class="phone iph" aria-hidden="true"><span class="iph__island"></span><span class="iph__btn"></span>
+        <div class="gl gl--wide"><div class="mbp"><div class="mbp__lid"><div class="mbp__cam"></div><div class="cab" id="heroCab"></div></div><div class="mbp__base"><i></i></div></div></div>
+        <div class="gl">        <div class="phone iph" aria-hidden="true"><span class="iph__island"></span><span class="iph__btn"></span>
           <div class="phone__in tgc">
             <div class="tgc__bar"><span></span><div><b>Технолог «Милонды»</b><small>в сети</small></div></div>
             <div class="tgc__body">
@@ -60,8 +60,10 @@
             </div>
           </div>
         </div>
+        </div>
       </div>
-      <p class="stage__cap">Пример кабинета и&nbsp;чата. Фото с&nbsp;milonda.by, данные на&nbsp;экранах условные.</p>
+      <p class="stage__cap">Пример кабинета и&nbsp;чата. Данные на&nbsp;экранах условные.</p>
+    </div>
     </div>
   </section>
 
@@ -93,9 +95,9 @@
   <section class="sec">
     <div class="sec__head sec__head--row"><h2 class="dot" data-r>Для кого помощник <span>мастера, магазины, экспорт</span></h2></div>
     <div class="tiles">
-      <figure data-r><img src="img/show.jpg" alt=""><figcaption>Мастера</figcaption></figure>
-      <figure data-r><img src="img/shop.jpg" alt=""><figcaption>Магазины</figcaption></figure>
-      <figure data-r><img src="img/products.jpg" alt=""><figcaption>Свой бренд</figcaption></figure>
+      <figure data-r><img src="img/g-salon.jpg" alt=""><figcaption>Мастера</figcaption></figure>
+      <figure data-r><img src="img/g-flat.jpg" alt=""><figcaption>Магазины</figcaption></figure>
+      <figure data-r><img src="img/g-glass.jpg" alt=""><figcaption>Свой бренд</figcaption></figure>
     </div>
   </section>
 
@@ -112,7 +114,7 @@
           <li>Для запуска не&nbsp;нужен доступ к&nbsp;1С</li>
         </ul>
       </div>
-      <div class="phshow" data-r><img class="phshow__bg" src="img/structure.jpg" alt=""><div class="phone phone--big"><div class="phone__in">
+      <div class="phshow" data-r><img class="phshow__bg" src="img/g-coral.jpg" alt=""><div class="phone phone--big"><div class="phone__in">
       <div class="chat in">
         <div class="chat__head"><img src="logo.png" alt=""><div><b>Технолог «Милонды»</b><small>Режим «обучение» · новый продавец</small></div><span class="chat__dot"></span></div>
         <div class="msg msg--out" style="--d:.1s">Вопрос 3 из&nbsp;10. Покупательница с&nbsp;сухими окрашенными волосами просит шампунь. Что предложите из&nbsp;нашего ассортимента?</div>
@@ -335,7 +337,7 @@ cab(document.getElementById("heroCab"), "q");
 
 /* параллакс первого экрана: фон медленнее, прототип наезжает на фон */
 (function () {
-  var bg = document.querySelector(".hx__bg img"), top = document.querySelector(".hx .soma__top"), st = document.querySelector(".hx .stage");
+  var bg = document.querySelector(".zh__photo > img"), top = document.querySelector(".hx .soma__top"), st = document.querySelector(".hx .stage");
   if (!bg || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var tick = false;
   function upd() {
