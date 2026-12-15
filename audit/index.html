@@ -363,7 +363,7 @@ function draw() {
   });
   P.grp.forEach(function (n) { var p = P[n.id], z = zc(n); h += '<div class="grp' + (F && !near[n.id] ? " dim" : "") + '" style="--h:' + D.depts[n.dept].color + ';left:' + p[0] + 'px;top:' + p[1] + 'px;width:' + p[2] + 'px;height:' + p[3] + 'px"><b>' + esc(n.title) + '</b>' + (z ? '<i class="zg">' + svg("bolt") + z + '</i>' : '') + '<button type="button" data-x="' + n.id + '" aria-label="Свернуть этап" title="Свернуть">−</button></div>'; });
   vis.forEach(function (n) {
-    var p = P[n.id], z = zc(n), lb = n.hyp ? "Гипотеза" : (n.parent ? (n.role || "") : "");
+    var p = P[n.id], z = zc(n), lb = n.hyp ? "Гипотеза" : (n.parent && n.role ? n.role : D.depts[n.dept].short);
     h += '<div class="gc' + (SPN[n.id] ? ' spn' : '') + (n.stage ? ' stg' : '') + (n.hyp ? ' hyp' : '') + (sel === n.id ? " sel" : "") + (F && !near[n.id] ? " dim" : "") + '" data-id="' + n.id + '"' + (n.stage ? ' data-x="' + n.id + '"' : '') + ' style="--h:' + D.depts[n.dept].color + ';left:' + p[0] + 'px;top:' + p[1] + 'px;width:' + p[2] + 'px;height:' + p[3] + 'px"><div class="gh">' + svg(n.hyp ? "hyp" : n.dept) + '<span>' + esc(lb) + '</span>' + (z ? '<button type="button" class="zap" data-z="' + n.id + '" title="Можно автоматизировать">' + svg("bolt") + (n.stage ? z : '') + '</button>' : '') + '</div><div class="gb"><div class="gt">' + esc(n.title) + '</div>' + (n.stage ? '<span class="more">' + pl(leaves(n.id).length, 'действие', 'действия', 'действий') + '<b>+</b></span>' : '') + '</div></div>';
   });
   var f0 = P[upto("c-plan")]; if (f0) h += '<div class="spl" style="left:' + (f0[0] + 150) + 'px;top:' + (f0[1] - 46) + 'px">Путь клиента · салон →</div>';
