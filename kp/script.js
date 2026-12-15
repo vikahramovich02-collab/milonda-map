@@ -104,7 +104,7 @@ cab(document.getElementById("heroCab"), "q");
 
 /* параллакс первого экрана: фон медленнее, прототип наезжает на фон */
 (function () {
-  var bg = document.querySelector(".zh__photo > img"), top = document.querySelector(".hx .soma__top"), st = document.querySelector(".hx .stage");
+  var bg = document.querySelector(".zh__photo > img, .zh__photo > video"), top = document.querySelector(".hx .soma__top"), st = document.querySelector(".hx .stage");
   if (!bg || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var tick = false;
   function upd() {

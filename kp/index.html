@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="style.css?v=1797344860" />
-<link rel="stylesheet" href="kp.css?v=1797344860" />
+<link rel="stylesheet" href="style.css?v=1797345088" />
+<link rel="stylesheet" href="kp.css?v=1797345088" />
 </head>
 <body>
 <a class="topbar" href="https://maryrose.by/" aria-label="Mary — платформа с AI-агентами">
@@ -39,7 +39,7 @@
       <p class="zh__side" data-r>Ваш личный эксперт<br>в&nbsp;сфере красоты</p>
     </div>
     <div class="zh__wrap">
-      <div class="zh__photo"><img src="img/g-bows.jpg" alt="Флаконы Sergio Color Care на атласных бантах">
+      <div class="zh__photo"><video class="zh__vid" src="img/bows.mp4" poster="img/bows-poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="Флаконы Sergio Color Care на атласных бантах"></video>
         <div class="zh__txt">
           <h1 data-r>Технолог «Милонды» отвечает мастерам даже в&nbsp;полночь</h1>
           <p data-r>Подбирает краску и&nbsp;оксид по&nbsp;техкартам, учит новых продавцов ассортименту, а&nbsp;сложные вопросы передаёт технологу.</p>
@@ -196,7 +196,7 @@
         <p class="label" data-r><i></i>Что на&nbsp;карте процессов</p>
         <h2 data-r>12&nbsp;мест, где часть работы можно автоматизировать</h2>
       </div>
-      <p class="lead" data-r>Начинаем с&nbsp;двух. Наведите на&nbsp;блок, чтобы увидеть его на&nbsp;карте, и&nbsp;нажмите, чтобы перейти.</p>
+      <p class="lead" data-r>Начинаем с&nbsp;двух. <span class="only-hover">Наведите на&nbsp;блок, чтобы увидеть его на&nbsp;карте, и&nbsp;нажмите, чтобы перейти.</span><span class="only-touch">Нажмите на&nbsp;блок, чтобы открыть его на&nbsp;карте.</span></p>
     </div>
     <div class="nb" data-r>
       <a class="nb__c is-in" href="../audit/#z9" data-z="z9" data-ch="Мастера из других часовых поясов получают ответ ночью"><small>Свой бренд</small><b>Агент-технолог для мастеров</b><i>в&nbsp;этом КП</i><em aria-hidden="true">→</em></a>
@@ -381,7 +381,7 @@ cab(document.getElementById("heroCab"), "q");
 
 /* параллакс первого экрана: фон медленнее, прототип наезжает на фон */
 (function () {
-  var bg = document.querySelector(".zh__photo > img"), top = document.querySelector(".hx .soma__top"), st = document.querySelector(".hx .stage");
+  var bg = document.querySelector(".zh__photo > img, .zh__photo > video"), top = document.querySelector(".hx .soma__top"), st = document.querySelector(".hx .stage");
   if (!bg || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var tick = false;
   function upd() {
