@@ -463,3 +463,6 @@ html, body { background: #fff; }
 .mbp__base { box-shadow: 0 30px 40px -18px rgba(0,0,0,.7); }
 .zh .stage .phone.iph { box-shadow: inset 0 0 0 2px #56565A, inset 0 0 0 5px #0A0A0A, 0 40px 70px -30px rgba(0,0,0,.8); }
 .stage__ph { transform: scale(1.15); filter: blur(22px) saturate(1.1); object-position: center; }
+.zh__txt { max-width: min(820px, 60vw); }
+.zh__txt h1 { max-width: 19ch; }
+@media (max-width: 860px) { .zh__txt { max-width: none; } .zh__txt h1 { max-width: none; } }
