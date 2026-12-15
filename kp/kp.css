@@ -122,3 +122,42 @@
 .hx__pin img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
 .hx::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: clamp(80px, 12vw, 180px); background: linear-gradient(180deg, rgba(247,247,247,0), #F7F7F7); z-index: 0; pointer-events: none; }
 .hx { padding-bottom: clamp(80px, 12vw, 180px); }
+
+/* реф: чистый бьюти-стиль (split-hero, «• Заголовок серым», плитки с вертикальной подписью, телефон на ч/б фото) */
+h1, h2, h3 { font-weight: 400; letter-spacing: -.035em; }
+.label { color: var(--ink); font: 500 18px/1 var(--font); letter-spacing: -.01em; text-transform: none; gap: 10px; }
+.label i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+.label--light { color: var(--ink); }
+.hx .label--light, .hx .label { color: #fff; }
+h2.dot { display: flex; align-items: baseline; gap: 14px; max-width: none; }
+h2.dot::before { content: ""; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--ink); transform: translateY(-4px); }
+h2.dot span { color: #A3A3A3; }
+.hx__pin--split { display: grid; grid-template-columns: 1fr 1fr; }
+.hx__pin--split img { width: 100%; height: 100%; object-fit: cover; }
+.hx__pin--split img:first-child { object-position: 18% 30%; }
+.hx__pin--split img.bw { filter: grayscale(1) contrast(1.05); object-position: 72% center; }
+.hx__pin--split i { background: linear-gradient(90deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,.15) 50%, rgba(0,0,0,.25) 100%), linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(0,0,0,.5) 100%); }
+.hx .soma__top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.hx .soma__brand { order: 2; justify-self: end; align-self: start; }
+.hx .soma__brand img { width: clamp(120px, 11vw, 170px); }
+.hx .soma__right { order: 1; }
+.hx h1 { font-size: clamp(40px, 4.6vw, 72px); line-height: 1; max-width: 13ch; }
+.hx .btn { border-radius: 999px; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+.tiles figure { position: relative; margin: 0; aspect-ratio: 3 / 4; overflow: hidden; }
+.tiles img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
+.tiles figure:hover img { transform: scale(1.05); }
+.tiles figcaption { position: absolute; left: 22px; top: 26px; writing-mode: vertical-rl; transform: rotate(180deg); color: #fff; font: 400 clamp(26px, 2.6vw, 40px)/1 var(--font); letter-spacing: -.03em; text-shadow: 0 2px 20px rgba(0,0,0,.35); }
+.phshow { position: relative; display: grid; place-items: center; padding: clamp(32px, 5vw, 72px) 20px; border-radius: 28px; overflow: hidden; background: #DADADA; }
+.phshow__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) blur(6px) brightness(1.25); transform: scale(1.1); opacity: .8; }
+.phone--big { position: relative; width: min(340px, 100%); border-radius: 46px; padding: 10px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.55); }
+.phone--big .phone__in { border-radius: 37px; padding: 0; }
+.phone--big .chat { border: 0; border-radius: 0; padding: 22px 14px 18px; }
+@media (max-width: 860px) {
+  .hx__pin--split { grid-template-columns: 1fr; } .hx__pin--split img.bw { display: none; }
+  .hx .soma__top { grid-template-columns: 1fr; } .hx .soma__brand { order: 0; justify-self: start; }
+  .tiles { grid-template-columns: 1fr; } .tiles figure { aspect-ratio: 4 / 3; }
+}
+/* текст первого экрана не исчезает; верх прототипа выглядывает снизу первого экрана */
+.hx .soma__top { min-height: calc(100vh - 92px - 120px); padding-bottom: 56px; }
+@media (max-width: 860px) { .hx .soma__top { min-height: calc(100svh - 70px - 60px); } }

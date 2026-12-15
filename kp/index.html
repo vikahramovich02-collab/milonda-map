@@ -33,7 +33,7 @@
 <main id="top">
 
   <section class="soma soma--sh hx">
-    <div class="hx__bg" aria-hidden="true"><div class="hx__pin"><img src="img/show.jpg" alt=""><i></i></div></div>
+    <div class="hx__bg" aria-hidden="true"><div class="hx__pin hx__pin--split"><img src="img/model.jpg" alt=""><img class="bw" src="img/structure.jpg" alt=""><i></i></div></div>
     <div class="soma__top">
       <div class="soma__brand" data-r><img src="logo-white.png" alt="Милонда"></div>
       <div class="soma__right">
@@ -91,10 +91,11 @@
   </section>
 
   <section class="sec">
-    <div class="gal">
-      <figure class="gal__big" data-r><img src="img/structure.jpg" alt="Новинки Sergio Professional"></figure>
-      <figure data-r><img src="img/shop.jpg" alt="Магазин"><figcaption>9 магазинов</figcaption></figure>
-      <figure data-r><img src="img/stage.jpg" alt="Показ"><figcaption>Обучение мастеров</figcaption></figure>
+    <div class="sec__head sec__head--row"><h2 class="dot" data-r>Для кого помощник <span>мастера, магазины, экспорт</span></h2></div>
+    <div class="tiles">
+      <figure data-r><img src="img/show.jpg" alt=""><figcaption>Мастера</figcaption></figure>
+      <figure data-r><img src="img/shop.jpg" alt=""><figcaption>Магазины</figcaption></figure>
+      <figure data-r><img src="img/products.jpg" alt=""><figcaption>Свой бренд</figcaption></figure>
     </div>
   </section>
 
@@ -111,13 +112,15 @@
           <li>Для запуска не&nbsp;нужен доступ к&nbsp;1С</li>
         </ul>
       </div>
-      <div class="chat" data-r>
+      <div class="phshow" data-r><img class="phshow__bg" src="img/structure.jpg" alt=""><div class="phone phone--big"><div class="phone__in">
+      <div class="chat in">
         <div class="chat__head"><img src="logo.png" alt=""><div><b>Технолог «Милонды»</b><small>Режим «обучение» · новый продавец</small></div><span class="chat__dot"></span></div>
         <div class="msg msg--out" style="--d:.1s">Вопрос 3 из&nbsp;10. Покупательница с&nbsp;сухими окрашенными волосами просит шампунь. Что предложите из&nbsp;нашего ассортимента?</div>
         <div class="msg msg--in" style="--d:.5s">Шампунь для окрашенных волос и&nbsp;маску к&nbsp;нему</div>
         <div class="msg msg--out" style="--d:.9s">Верно. И&nbsp;предложите спрей-уход без смывания: в&nbsp;каталоге он идёт в&nbsp;той&nbsp;же серии. Переходим к&nbsp;вопросу&nbsp;4?</div>
         <div class="chat__chips" style="--d:1.3s"><span>Дальше</span><span>Объясни подробнее</span></div>
       </div>
+      </div></div></div>
     </div>
   </section>
 
@@ -338,8 +341,6 @@ cab(document.getElementById("heroCab"), "q");
   function upd() {
     tick = false; var y = window.scrollY, h = innerHeight;
     bg.style.transform = "scale(" + (1.14 - Math.min(y / (h * 1.5), 1) * 0.14) + ")";
-    top.style.opacity = Math.max(0, 1 - y / (h * 0.7));
-    top.style.transform = "translate3d(0," + (y * -0.15) + "px,0)";
     var r = st.getBoundingClientRect(), k = Math.min(Math.max((h - r.top) / h, 0), 1);
     st.style.transform = "translate3d(0," + ((1 - k) * 80) + "px,0) scale(" + (0.94 + k * 0.06) + ")";
   }
