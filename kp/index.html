@@ -32,9 +32,10 @@
 
 <main id="top">
 
-  <section class="soma soma--sh">
+  <section class="soma soma--sh hx">
+    <div class="hx__bg" aria-hidden="true"><div class="hx__pin"><img src="img/show.jpg" alt=""><i></i></div></div>
     <div class="soma__top">
-      <div class="soma__brand" data-r><img src="logo.png" alt="Милонда"></div>
+      <div class="soma__brand" data-r><img src="logo-white.png" alt="Милонда"></div>
       <div class="soma__right">
         <h1 data-r>Технолог «Милонды» отвечает мастерам даже в&nbsp;полночь</h1>
         <p class="lead" data-r>Помощник по&nbsp;вашим брендам в&nbsp;Telegram. Подбирает краску и&nbsp;оксид по&nbsp;техкартам, учит новых продавцов ассортименту, а&nbsp;сложные вопросы передаёт технологу.</p>
@@ -46,8 +47,7 @@
       </div>
     </div>
     <div class="stage" data-r>
-      <div class="stage__bg" aria-hidden="true"><img src="img/show.jpg" alt=""><img src="img/products.jpg" alt=""><img src="img/model.jpg" alt=""><img src="img/journal.jpg" alt=""></div>
-      <div class="stage__in">
+            <div class="stage__in">
         <div class="cab" id="heroCab"></div>
         <div class="phone" aria-hidden="true">
           <div class="phone__in tgc">
@@ -328,6 +328,23 @@ cab(document.getElementById("heroCab"), "q");
   if (!("IntersectionObserver" in window)) { els.forEach(function (e) { e.classList.add("in"); }); return; }
   var io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle("in", e.isIntersecting); }); }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
   els.forEach(function (e) { io.observe(e); });
+})();
+
+/* параллакс первого экрана: фон медленнее, прототип наезжает на фон */
+(function () {
+  var bg = document.querySelector(".hx__bg img"), top = document.querySelector(".hx .soma__top"), st = document.querySelector(".hx .stage");
+  if (!bg || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var tick = false;
+  function upd() {
+    tick = false; var y = window.scrollY, h = innerHeight;
+    bg.style.transform = "scale(" + (1.14 - Math.min(y / (h * 1.5), 1) * 0.14) + ")";
+    top.style.opacity = Math.max(0, 1 - y / (h * 0.7));
+    top.style.transform = "translate3d(0," + (y * -0.15) + "px,0)";
+    var r = st.getBoundingClientRect(), k = Math.min(Math.max((h - r.top) / h, 0), 1);
+    st.style.transform = "translate3d(0," + ((1 - k) * 80) + "px,0) scale(" + (0.94 + k * 0.06) + ")";
+  }
+  window.addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
+  upd();
 })();
 </script>
 </body>

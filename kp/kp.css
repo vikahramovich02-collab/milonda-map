@@ -99,3 +99,26 @@
 .chain .chain__link em { background: var(--ink); }
 .chain__link::before { border-top-color: #BDBDBD; }
 .chain__link::after { border-color: #BDBDBD; }
+
+/* первый экран: фон на весь экран + прототип наезжает на фон при скролле */
+.hx { position: relative; min-height: 0; padding-bottom: clamp(48px, 8vw, 120px); }
+.hx__bg { position: sticky; top: 0; height: 100vh; margin-bottom: -100vh; overflow: hidden; z-index: 0; }
+.hx__bg img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; transform: scale(1.12); will-change: transform; }
+.hx__bg i { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,10,10,.25) 0%, rgba(10,10,10,.55) 55%, rgba(10,10,10,.7) 100%); }
+.hx .soma__top { position: relative; z-index: 1; min-height: calc(100vh - 92px); align-items: end; padding-bottom: clamp(48px, 10vh, 120px); will-change: transform, opacity; }
+.hx .soma__brand img { filter: drop-shadow(0 4px 24px rgba(0,0,0,.35)); }
+.hx h1, .hx .soma__meta b { color: #fff; }
+.hx .lead, .hx .soma__meta { color: rgba(255,255,255,.82); }
+.hx .soma__meta small { color: rgba(255,255,255,.6); }
+.hx .btn { background: #fff; color: var(--ink); }
+.hx .btn:hover { background: #EDEDED; }
+.hx .soma__right .link { color: #fff; }
+.hx .stage { z-index: 1; background: transparent; padding-top: 0; transform-origin: 50% 0; will-change: transform; overflow: visible; }
+.hx .stage .cab, .hx .stage .phone { box-shadow: 0 40px 90px -30px rgba(0,0,0,.6); }
+.hx .stage__cap { color: rgba(255,255,255,.75); }
+@media (max-width: 860px) { .hx .soma__top { min-height: calc(100svh - 70px); } }
+.hx__bg { position: absolute; inset: 0; height: auto; margin: 0; background: #121212; overflow: clip; }
+.hx__pin { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.hx__pin img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+.hx::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: clamp(80px, 12vw, 180px); background: linear-gradient(180deg, rgba(247,247,247,0), #F7F7F7); z-index: 0; pointer-events: none; }
+.hx { padding-bottom: clamp(80px, 12vw, 180px); }
