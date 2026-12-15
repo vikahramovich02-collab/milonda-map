@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="style.css?v=1797343202" />
-<link rel="stylesheet" href="kp.css?v=1797343202" />
+<link rel="stylesheet" href="style.css?v=1797343529" />
+<link rel="stylesheet" href="kp.css?v=1797343529" />
 </head>
 <body>
 <a class="topbar" href="https://maryrose.by/" aria-label="Mary — платформа с AI-агентами">
@@ -39,7 +39,7 @@
       <p class="zh__side" data-r>Ваш личный эксперт<br>в&nbsp;сфере красоты</p>
     </div>
     <div class="zh__wrap">
-      <div class="zh__photo"><img src="img/g-h1.jpg" alt="Sergio Professional Color Care">
+      <div class="zh__photo"><img src="img/g-h1w.jpg" alt="Sergio Professional Color Care">
         <div class="zh__txt">
           <h1 data-r>Технолог «Милонды» отвечает мастерам даже в&nbsp;полночь</h1>
           <p data-r>Подбирает краску и&nbsp;оксид по&nbsp;техкартам, учит новых продавцов ассортименту, а&nbsp;сложные вопросы передаёт технологу.</p>
@@ -47,7 +47,7 @@
         </div>
       </div>
     <div class="stage" data-r>
-      <img class="stage__ph" src="img/g-h2.jpg" alt="">
+      <img class="stage__ph" src="img/g-h2w.jpg" alt="">
       <ol class="demo3" id="demoSteps" aria-hidden="true">
         <li><b>01</b><span>Мастер пишет в&nbsp;Telegram</span><i></i></li>
         <li><b>02</b><span>Помощник отвечает по&nbsp;техкарте</span><i></i></li>
@@ -108,7 +108,7 @@
   </section>
 
   <section class="sec">
-    <div class="demo">
+    <div class="demo demo--ph"><img class="demo__bg" src="img/g-coral.jpg" alt="">
       <div class="demo__text">
         <p class="label" data-r><i></i>Что вы говорили на&nbsp;встрече</p>
         <h2 data-r>Агента-технолога вы уже хотели. Соберём его на&nbsp;вашей базе знаний</h2>
@@ -120,7 +120,7 @@
           <li>Для запуска не&nbsp;нужен доступ к&nbsp;1С</li>
         </ul>
       </div>
-      <div class="phshow" data-r><img class="phshow__bg" src="img/g-coral.jpg" alt="">
+      <div class="phshow" data-r>
         <div class="phone iph iph--big" aria-hidden="true"><span class="iph__island"></span><span class="iph__btn"></span>
           <div class="phone__in tgx">
             <div class="tgx__status"><b>9:41</b><span><i class="s1"></i><i class="s2"></i><i class="s3"></i></span></div>
@@ -219,18 +219,22 @@
   </section>
 
   <section class="sec">
-    <div class="cta" data-r>
+    <div class="cta cta--v2" data-r>
+      <img class="cta__bg" src="img/g-glass.jpg" alt="">
       <div class="cta__text">
         <p class="label label--light"><i></i>Следующий шаг</p>
         <h2>Посмотрите карту процессов и&nbsp;места для автоматизации</h2>
-        <p>На&nbsp;карте вся работа компании по&nbsp;отделам и&nbsp;12&nbsp;мест, где можно автоматизировать. Отметьте, что из&nbsp;этого вам важнее. Потом созвонимся и&nbsp;решим, с&nbsp;чего начать.</p>
         <div class="actions">
           <a class="btn btn--white" href="../audit/">Открыть карту процессов</a>
           <a class="link link--light" href="../audit/guide.pdf" target="_blank" rel="noopener">Как пользоваться картой (PDF)</a>
           <a class="link link--light" href="https://t.me/salesmaryai" target="_blank" rel="noopener">Написать в&nbsp;Telegram</a>
         </div>
       </div>
-      <img src="img/g-glass.jpg" alt="">
+      <ol class="cta__steps">
+        <li><b>Откройте карту</b><span>Вся работа компании по&nbsp;отделам и&nbsp;12&nbsp;мест, где можно автоматизировать</span></li>
+        <li><b>Отметьте важное</b><span>Что из&nbsp;этого сильнее всего отнимает время у&nbsp;вас и&nbsp;команды</span></li>
+        <li><b>Созвонимся</b><span>Решим, с&nbsp;чего начать, и&nbsp;назовём срок и&nbsp;стоимость</span></li>
+      </ol>
     </div>
   </section>
 </main>
@@ -338,11 +342,11 @@ var PANELS = {
     }).join("") + '</div>';
   }
 };
-var QTH = ["img/g-coral.jpg", "img/g-flat.jpg", "img/g-glass.jpg", "img/g-h1.jpg"];
+var QTH = ["img/g-coral.jpg", "img/g-flat.jpg", "img/g-glass.jpg", "img/g-h1w.jpg"];
 var QST = { ok: '<span class="st-ok">ответил помощник</span>', tech: '<span class="st-tech">передан технологу</span>', wait: '<span class="st-wait"><em class="dots"><i></i><i></i><i></i></em>помощник отвечает</span>' };
 function qrow(x, cls) { return '<div class="qs__row ' + (cls || "") + '"><span>' + x[0] + '</span><b>' + x[1] + '</b><span class="qs__q"><img src="' + QTH[x[4] || 0] + '" alt="">' + x[2] + '</span>' + QST[x[3]] + '</div>'; }
 function cab(el, key) {
-  el.innerHTML = '<div class="cab__bar"><i></i><i></i><i></i><span>Кабинет технолога</span></div><div class="cab__body"><aside class="cab__side"><img src="logo.png" alt="">' + NAV.map(function (n) { return '<span class="' + (n[0] === key ? "is-on" : "") + '">' + n[1] + '</span>'; }).join("") + '</aside><div class="cab__main">' + PANELS[key]() + '</div></div>';
+  el.innerHTML = '<div class="cab__bar"><i></i><i></i><i></i><span>Кабинет технолога</span></div><div class="cab__body"><aside class="cab__side"><img src="logo.png" alt="">' + NAV.map(function (n) { return '<span data-k="' + n[0] + '" class="' + (n[0] === key ? "is-on" : "") + '">' + n[1] + '</span>'; }).join("") + '</aside><div class="cab__main">' + PANELS[key]() + '</div></div>';
 }
 cab(document.getElementById("heroCab"), "q");
 (function () {
@@ -352,6 +356,7 @@ cab(document.getElementById("heroCab"), "q");
     cab(box, cur);
   }
   tabs.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; cur = b.dataset.k; draw(); });
+  box.addEventListener("click", function (e) { var b = e.target.closest(".cab__side [data-k]"); if (!b) return; cur = b.dataset.k; draw(); });
   draw();
 })();
 (function () {
