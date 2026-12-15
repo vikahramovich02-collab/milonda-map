@@ -1,154 +1,325 @@
-<!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>Помощник-технолог · предложение Mary для «Милонды»</title>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{--fg:#15171C;--mut:#6B707A;--line:#E7E8EB;--soft:#F5F6F7;--blue:#0064FF;--max:1120px}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font:500 17px/1.5 Onest,system-ui,sans-serif;color:var(--fg);background:#fff;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-.w{max-width:var(--max);margin:0 auto;padding:0 24px}
-header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-header .w{display:flex;align-items:center;gap:14px;height:64px}
-.mlogo{display:inline-flex;align-items:center;gap:7px;color:#000}.mlogo svg{width:24px;height:24px}.mlogo b{font:600 21px/1 Onest}
-header i{width:1px;height:24px;background:var(--line)}header img{height:30px}
-header nav{margin-left:auto;display:flex;gap:22px;font-size:15px;color:var(--mut)}header nav a{text-decoration:none}header nav a:hover{color:var(--fg)}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:12px;background:var(--fg);color:#fff;text-decoration:none;font-weight:500}
-.btn.l{background:var(--soft);color:var(--fg)}
-.hero{padding:72px 0 56px}.hero .w{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
-.tag{display:inline-block;font-size:14px;color:var(--mut);margin-bottom:18px}
-h1{font:600 52px/1.05 Onest;letter-spacing:-.02em;margin:0 0 20px}
-.lead{font-size:20px;color:#3C4049;margin:0 0 30px;max-width:540px}
-.cta{display:flex;gap:10px;flex-wrap:wrap}
-.chat{background:var(--soft);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:10px}
-.chat .hd{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut);margin-bottom:6px}
-.chat .hd span{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:600;color:var(--fg)}
-.m{max-width:84%;padding:11px 15px;border-radius:16px;font-size:15px;line-height:1.42;background:#fff;opacity:0;transform:translateY(8px);animation:in .5s forwards}
-.m.me{align-self:flex-end;background:var(--fg);color:#fff;border-bottom-right-radius:6px}
-.m.bot{border-bottom-left-radius:6px}.m small{display:block;margin-top:6px;color:var(--mut);font-size:12.5px}
-.m:nth-child(2){animation-delay:.2s}.m:nth-child(3){animation-delay:1s}.m:nth-child(4){animation-delay:1.8s}.m:nth-child(5){animation-delay:2.6s}
-@keyframes in{to{opacity:1;transform:none}}
-.note{font-size:13px;color:var(--mut);margin-top:4px;text-align:center}
-section{padding:72px 0;border-top:1px solid var(--line)}
-h2{font:600 38px/1.1 Onest;letter-spacing:-.015em;margin:0 0 14px}
-.sub{color:var(--mut);font-size:18px;margin:0 0 36px;max-width:640px}
-.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.card{border:1px solid var(--line);border-radius:20px;padding:26px}
-.card.s{background:var(--soft);border-color:var(--soft)}
-.card h3{font:600 20px/1.25 Onest;margin:0 0 8px}.card p{margin:0;color:#3C4049;font-size:16px}
-.q{margin-top:14px;font-size:14px;color:var(--mut);border-left:2px solid var(--line);padding-left:12px}
-.num{font:600 15px/1 Onest;color:var(--mut);margin-bottom:16px;display:block}
-.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:f}
-.flow .card{position:relative}
-.flow .card:before{counter-increment:f;content:counter(f);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--fg);color:#fff;font-weight:600;font-size:15px;margin-bottom:18px}
-.list{list-style:none;margin:0;padding:0}.list li{padding:12px 0 12px 30px;border-top:1px solid var(--line);position:relative;font-size:16px}
-.list li:first-child{border-top:0}.list li:before{content:"";position:absolute;left:4px;top:20px;width:12px;height:7px;border-left:2px solid var(--fg);border-bottom:2px solid var(--fg);transform:rotate(-45deg)}
-.list.no li:before{width:12px;height:0;border-left:0;transform:none;top:24px;border-bottom-color:#B5B8BF}
-.map{display:flex;gap:24px;align-items:center;background:var(--soft);border-radius:24px;padding:28px 30px}
-.map p{margin:0;flex:1;color:#3C4049}.chip{display:inline-block;background:#fff;border-radius:8px;padding:2px 10px;font-size:15px;margin:2px 0}
-.price{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;border:1px solid var(--fg);border-radius:24px;padding:32px}
-.price b{font:600 44px/1 Onest;letter-spacing:-.02em}
-.next{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.next .card{opacity:.92}.next .card h3:before{content:"⚡ ";color:#F2A900}
-.fin{text-align:center;padding:96px 0}.fin h2{margin-bottom:14px}.fin .sub{margin:0 auto 30px}
-footer{border-top:1px solid var(--line);padding:28px 0;color:var(--mut);font-size:14px}footer .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.rv{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}.rv.on{opacity:1;transform:none}
-@media(max-width:900px){.hero .w,.g2,.g3,.flow,.next{grid-template-columns:1fr}h1{font-size:38px}h2{font-size:30px}header nav{display:none}.map,.price{grid-template-columns:1fr;flex-direction:column;align-items:flex-start}.hero{padding:40px 0}section{padding:52px 0}}
-</style></head><body>
-<header><div class="w"><span class="mlogo" aria-label="Mary"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="currentColor" d="M18.2598 0C27.9085 0 35.7305 7.82196 35.7305 17.4707C35.7304 27.1194 27.9085 34.9414 18.2598 34.9414C8.61109 34.9414 0.789124 27.1194 0.789062 17.4707C0.789062 7.82198 8.61105 3.12901e-05 18.2598 0ZM18.2559 3.17676C16.4135 3.1771 14.8162 6.48912 14.0234 11.335C13.247 7.77426 11.772 5.36925 10.0781 5.36914C7.57752 5.36914 5.5498 10.6098 5.5498 17.0742C5.54983 23.5386 7.57754 28.7793 10.0781 28.7793C11.628 28.7792 12.9944 26.7653 13.8105 23.6953C14.499 29.345 16.229 33.3531 18.2559 33.3535C19.9608 33.3535 21.4549 30.5174 22.2969 26.2539C23.1108 28.2413 24.3116 29.501 25.7236 29.5762C28.6256 29.7301 31.3166 24.826 31.7334 18.623C32.1501 12.42 30.1354 7.26647 27.2334 7.1123C25.4284 7.01655 23.7047 8.87701 22.5596 11.79C21.7943 6.69743 20.1554 3.17676 18.2559 3.17676Z"/></svg><b>mary</b></span><i></i><img src="milonda-logo.png" alt="Милонда"><nav><a href="#why">Почему с этого</a><a href="#how">Как работает</a><a href="#what">Что входит</a></nav></div></header>
-
-<div class="hero"><div class="w">
-  <div class="rv">
-    <span class="tag">Первая автоматизация по итогам аудита</span>
-    <h1>Помощник-технолог для ваших мастеров и продавцов</h1>
-    <p class="lead">Отвечает на вопросы по вашим брендам в любое время, когда технолог спит. И вводит нового продавца магазина в ассортимент.</p>
-    <div class="cta"><a class="btn" href="#fin">Обсудить запуск</a><a class="btn l" href="../audit/">Открыть карту процессов</a></div>
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Mary × Милонда — помощник-технолог</title>
+<meta name="robots" content="noindex, nofollow" />
+<meta name="referrer" content="no-referrer" />
+<meta name="theme-color" content="#F7F7F7" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css?v=1" />
+<link rel="stylesheet" href="kp.css?v=1" />
+</head>
+<body>
+<a class="topbar" href="https://maryrose.by/" aria-label="Mary — платформа с AI-агентами">
+  <span class="topbar__track" aria-hidden="true"><span class="topbar__item"><span>Mary — платформа с AI-агентами, которая ведёт работу компании</span><b>Смотреть</b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg><i></i></span><span class="topbar__item"><span>Mary — платформа с AI-агентами, которая ведёт работу компании</span><b>Смотреть</b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg><i></i></span><span class="topbar__item"><span>Mary — платформа с AI-агентами, которая ведёт работу компании</span><b>Смотреть</b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg><i></i></span><span class="topbar__item"><span>Mary — платформа с AI-агентами, которая ведёт работу компании</span><b>Смотреть</b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg><i></i></span><span class="topbar__item"><span>Mary — платформа с AI-агентами, которая ведёт работу компании</span><b>Смотреть</b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg><i></i></span><span class="topbar__item"><span>Mary — платформа с AI-агентами, которая ведёт работу компании</span><b>Смотреть</b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg><i></i></span><span class="topbar__item"><span>Mary — платформа с AI-агентами, которая ведёт работу компании</span><b>Смотреть</b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg><i></i></span><span class="topbar__item"><span>Mary — платформа с AI-агентами, которая ведёт работу компании</span><b>Смотреть</b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg><i></i></span></span>
+</a>
+<header class="nav">
+  <nav class="nav__links" aria-label="Основная навигация">
+    <a href="https://maryrose.by/">Платформа Mary</a>
+    <a href="https://sales.maryrose.by/">Разработка</a>
+  </nav>
+  <a class="nav__brand" href="https://maryrose.by/" aria-label="Mary — на главную"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="currentColor" d="M18.2598 0C27.9085 0 35.7305 7.82196 35.7305 17.4707C35.7304 27.1194 27.9085 34.9414 18.2598 34.9414C8.61109 34.9414 0.789124 27.1194 0.789062 17.4707C0.789062 7.82198 8.61105 3.12901e-05 18.2598 0ZM18.2559 3.17676C16.4135 3.1771 14.8162 6.48912 14.0234 11.335C13.247 7.77426 11.772 5.36925 10.0781 5.36914C7.57752 5.36914 5.5498 10.6098 5.5498 17.0742C5.54983 23.5386 7.57754 28.7793 10.0781 28.7793C11.628 28.7792 12.9944 26.7653 13.8105 23.6953C14.499 29.345 16.229 33.3531 18.2559 33.3535C19.9608 33.3535 21.4549 30.5174 22.2969 26.2539C23.1108 28.2413 24.3116 29.501 25.7236 29.5762C28.6256 29.7301 31.3166 24.826 31.7334 18.623C32.1501 12.42 30.1354 7.26647 27.2334 7.1123C25.4284 7.01655 23.7047 8.87701 22.5596 11.79C21.7943 6.69743 20.1554 3.17676 18.2559 3.17676Z"/></svg><span>mary</span></a>
+  <div class="nav__actions">
+    <a class="nav__link" href="#foot">Контакты</a>
+    <a class="nav__button" href="https://t.me/salesmaryai" target="_blank" rel="noopener">Обсудить задачу<i></i></a>
   </div>
-  <div class="rv">
-    <div class="chat">
-      <div class="hd"><span>ML</span>Технолог «Милонды» · Telegram</div>
-      <div class="m me">Добрый вечер! Клиентка, натуральная база 7, хочет 9. Что взять?</div>
-      <div class="m bot">Подскажите, сколько седины и окрашивались ли раньше?</div>
-      <div class="m me">Седины почти нет, волосы не окрашены</div>
-      <div class="m bot">Тогда осветление на два тона: краситель уровня 9 и оксид для осветления. Пропорцию и время смотрите в техкарте серии, страница 4 — прикрепила.<small>Ответ по вашей техкарте · 23:47</small></div>
+</header>
+
+<main id="top">
+
+  <section class="soma soma--sh">
+    <div class="soma__top">
+      <div class="soma__brand" data-r><img src="logo.png" alt="Милонда"></div>
+      <div class="soma__right">
+        <h1 data-r>Технолог «Милонды» отвечает мастерам даже в&nbsp;полночь</h1>
+        <p class="lead" data-r>Помощник по&nbsp;вашим брендам в&nbsp;Telegram. Подбирает краску и&nbsp;оксид по&nbsp;техкартам, учит новых продавцов ассортименту, а&nbsp;сложные вопросы передаёт технологу.</p>
+        <dl class="soma__meta" data-r><dt>Для:</dt><dd><b>Милонда</b><small>Первая автоматизация по&nbsp;итогам аудита</small></dd></dl>
+        <div class="actions" data-r>
+          <a class="btn" href="#cabinet">Посмотреть, как работает</a>
+          <a class="link" href="../audit/">Карта процессов</a>
+        </div>
+      </div>
     </div>
-    <p class="note">Пример диалога. Помощник отвечает только по вашим техкартам и каталогам</p>
-  </div>
-</div></div>
+    <div class="stage" data-r>
+      <div class="stage__bg" aria-hidden="true"></div>
+      <div class="stage__in">
+        <div class="cab" id="heroCab"></div>
+        <div class="phone" aria-hidden="true">
+          <div class="phone__in tgc">
+            <div class="tgc__bar"><span></span><div><b>Технолог «Милонды»</b><small>в сети</small></div></div>
+            <div class="tgc__body">
+              <div class="tgc__m me">Натуральная база 7, хочу 9. Что взять?<small>23:41</small></div>
+              <div class="tgc__m">Сколько седины и&nbsp;окрашивались&nbsp;ли раньше?<small>23:41</small></div>
+              <div class="tgc__m me">Седины нет, волосы не&nbsp;окрашены<small>23:42</small></div>
+              <div class="tgc__m">Осветление на&nbsp;два тона: краситель уровня&nbsp;9 и&nbsp;оксид для осветления. Пропорция и&nbsp;время в&nbsp;техкарте серии<div class="tgc__file"><i></i>Техкарта серии.pdf</div><small>23:42</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="stage__cap">Пример кабинета и&nbsp;чата. Данные на&nbsp;экранах условные.</p>
+    </div>
+  </section>
 
-<section id="why"><div class="w">
-  <h2 class="rv">Почему начать с этого</h2>
-  <p class="sub rv">На встрече вы рассказали о трёх вещах. Помощник-технолог закрывает все три сразу, и для запуска не нужен доступ к 1С.</p>
-  <div class="g3">
-    <div class="card rv"><span class="num">01</span><h3>Мастера пишут ночью</h3><p>Россия и Казахстан живут в другом часовом поясе. Вопросы приходят, когда у вас полночь, и ждут ответа до утра.</p><div class="q">«вопросы присылают, когда у нас уже 12 ночи»</div></div>
-    <div class="card rv"><span class="num">02</span><h3>Новые продавцы в 9 магазинах</h3><p>Продавцу нужно быстро разобраться в четырёх брендах и изделиях. Вы думали о простом онбординге в косметику.</p><div class="q">«чтобы был простой онбординг в косметику»</div></div>
-    <div class="card rv"><span class="num">03</span><h3>Агента-технолога уже хотели</h3><p>Вы пробовали сделать агента, который знает бренды как парикмахер. Мы соберём его на вашей базе знаний.</p><div class="q">«агента-технолога, который прекрасно знал наши бренды»</div></div>
-  </div>
-</div></section>
-
-<section><div class="w">
-  <div class="map rv">
-    <p><b>Где это на карте процессов.</b> Свой бренд → <span class="chip">Отвечать на вопросы мастеров</span> и Магазины → <span class="chip">Ввести нового продавца в ассортимент</span>. Оба места отмечены ⚡.</p>
-    <a class="btn l" href="../audit/">Открыть карту</a>
-  </div>
-</div></section>
-
-<section id="how"><div class="w">
-  <h2 class="rv">Как это будет работать</h2>
-  <p class="sub rv">Четыре шага. На каждом решение за вашим технологом, помощник только готовит.</p>
-  <div class="flow">
-    <div class="card rv"><h3>Собираем базу знаний</h3><p>Техкарты, палитры, таблицы смешивания, каталоги и частые вопросы с ответами технолога. Всё в одном месте.</p></div>
-    <div class="card rv"><h3>Настраиваем помощника</h3><p>Отвечает только по базе. Сначала уточняет уровень, седину и результат, потом советует продукт со ссылкой на техкарту.</p></div>
-    <div class="card rv"><h3>Технолог проверяет</h3><p>Первые ответы смотрит ваш технолог. Где ошибся или не хватило данных, дописываем базу.</p></div>
-    <div class="card rv"><h3>Запуск в Telegram</h3><p>Для мастеров и продавцов магазинов. Если ответа в базе нет, помощник честно передаёт вопрос технологу.</p></div>
-  </div>
-</div></section>
-
-<section id="what"><div class="w">
-  <div class="g2">
-    <div class="rv"><h2>Что входит</h2>
-      <ul class="list">
-        <li>База знаний по четырём брендам и одноразовым изделиям</li>
-        <li>Помощник в Telegram для мастеров и продавцов</li>
-        <li>Режим «обучение»: проводит нового продавца по ассортименту вопросами и проверяет ответы</li>
-        <li>Передача вопроса технологу, когда ответа в базе нет</li>
-        <li>Проверка первых ответов вместе с вашим технологом</li>
-        <li>Персональные данные не уходят за рубеж: размещение на серверах в Беларуси</li>
+  <section class="sec" id="now">
+    <div class="now">
+      <div class="now__head">
+        <div>
+          <p class="label label--light" data-r><i></i>Как устроено сейчас</p>
+          <h2 data-r>Вопрос мастера приходит, когда у&nbsp;вас ночь</h2>
+        </div>
+        <p class="now__lead" data-r>Мастера из&nbsp;России и&nbsp;Казахстана работают в&nbsp;другом часовом поясе. Свой бренд растёт на&nbsp;экспорте, а&nbsp;значит, таких вопросов будет больше.</p>
+      </div>
+      <ol class="chain" data-r>
+        <li class="chain__step is-src"><small>01 · вопрос</small><b>Мастер пишет</b><span>У&nbsp;него ещё вечер, клиентка в&nbsp;кресле</span></li>
+        <li class="chain__link" aria-hidden="true"><em>00:00</em></li>
+        <li class="chain__step"><small>02</small><b>Вопрос приходит</b><span>У&nbsp;вас уже полночь</span></li>
+        <li class="chain__link" aria-hidden="true"><em>до утра</em></li>
+        <li class="chain__step"><small>03</small><b>Ответ</b><span>Только в&nbsp;рабочее время</span></li>
+      </ol>
+      <ul class="facts">
+        <li data-r><b>4</b><span>бренда</span><p>Свой бренд с&nbsp;заводом в&nbsp;Италии и&nbsp;три бренда на&nbsp;дистрибуции, плюс одноразовые изделия</p></li>
+        <li data-r><b>9</b><span>своих магазинов</span><p>Новому продавцу нужно разобраться во&nbsp;всём ассортименте</p></li>
+        <li data-r><b>12</b><span>торговых представителей</span><p>Ведут салоны по&nbsp;всей Беларуси, в&nbsp;Минске двое</p></li>
+        <li data-r><b>2</b><span>страны экспорта</span><p>Россия и&nbsp;Казахстан, работаете через дистрибьюторов</p></li>
       </ul>
     </div>
-    <div class="rv"><h2>Чего здесь нет</h2>
-      <ul class="list no">
-        <li>Связки с 1С: остатки и цены помощник не видит</li>
-        <li>Приёма заказов: заказ по-прежнему ведёт представитель</li>
-        <li>Рассылок клиентам</li>
-      </ul>
-      <p class="sub" style="margin-top:20px;font-size:16px">Это следующие шаги. Начинаем с малого, чтобы вы увидели результат без перестройки работы.</p>
+  </section>
+
+  <section class="sec">
+    <div class="demo">
+      <div class="demo__text">
+        <p class="label" data-r><i></i>Что вы говорили на&nbsp;встрече</p>
+        <h2 data-r>Агента-технолога вы уже хотели. Соберём его на&nbsp;вашей базе знаний</h2>
+        <p class="lead" data-r>Вы пробовали сделать помощника, который знает бренды как парикмахер, и&nbsp;думали о&nbsp;простом обучении продавцов. Это одна задача: одна база знаний и&nbsp;два режима.</p>
+        <ul class="demo__list" data-r>
+          <li>Отвечает только по&nbsp;вашим техкартам, палитрам и&nbsp;каталогам</li>
+          <li>Сначала уточняет уровень, седину и&nbsp;результат, потом советует</li>
+          <li>Если ответа в&nbsp;базе нет, передаёт вопрос технологу, а&nbsp;не&nbsp;придумывает</li>
+          <li>Для запуска не&nbsp;нужен доступ к&nbsp;1С</li>
+        </ul>
+      </div>
+      <div class="chat" data-r>
+        <div class="chat__head"><img src="logo.png" alt=""><div><b>Технолог «Милонды»</b><small>Режим «обучение» · новый продавец</small></div><span class="chat__dot"></span></div>
+        <div class="msg msg--out" style="--d:.1s">Вопрос 3 из&nbsp;10. Покупательница с&nbsp;сухими окрашенными волосами просит шампунь. Что предложите из&nbsp;нашего ассортимента?</div>
+        <div class="msg msg--in" style="--d:.5s">Шампунь для окрашенных волос и&nbsp;маску к&nbsp;нему</div>
+        <div class="msg msg--out" style="--d:.9s">Верно. И&nbsp;предложите спрей-уход без смывания: в&nbsp;каталоге он идёт в&nbsp;той&nbsp;же серии. Переходим к&nbsp;вопросу&nbsp;4?</div>
+        <div class="chat__chips" style="--d:1.3s"><span>Дальше</span><span>Объясни подробнее</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="cabinet">
+    <div class="sec__head">
+      <p class="label" data-r><i></i>Кабинет технолога</p>
+      <h2 data-r>Все вопросы, база знаний и&nbsp;обучение в&nbsp;одном месте</h2>
+      <p class="lead" data-r>Переключайте разделы: так может выглядеть кабинет. Точный состав соберём вместе с&nbsp;вашим технологом.</p>
+    </div>
+    <div class="tabs" id="cabTabs" role="tablist"></div>
+    <div class="cab cab--big" id="mainCab"></div>
+    <p class="muted cab__note">Пример интерфейса. Данные на&nbsp;экранах условные.</p>
+  </section>
+
+  <section class="sec" id="scope">
+    <div class="sec__head">
+      <p class="label" data-r><i></i>Состав работ</p>
+      <h2 data-r>Четыре шага. На&nbsp;каждом решение за&nbsp;вашим технологом</h2>
+      <p class="lead" data-r>Помощник только готовит ответы. Что правильно, решает технолог, и&nbsp;первые ответы он проверяет сам.</p>
+    </div>
+    <ol class="points" id="pointsList"></ol>
+  </section>
+
+  <section class="sec">
+    <div class="about">
+      <div>
+        <p class="label" data-r><i></i>Что входит</p>
+        <ul class="about__list">
+          <li data-r><b>База знаний</b><span>Четыре бренда и&nbsp;одноразовые изделия: техкарты, палитры, таблицы смешивания, частые вопросы.</span></li>
+          <li data-r><b>Помощник в&nbsp;Telegram</b><span>Для мастеров, продавцов магазинов и&nbsp;дистрибьюторов. Работает круглосуточно.</span></li>
+          <li data-r><b>Режим «обучение»</b><span>Проводит нового продавца по&nbsp;ассортименту вопросами и&nbsp;проверяет ответы.</span></li>
+          <li data-r><b>Данные в&nbsp;Беларуси</b><span>Размещение на&nbsp;серверах в&nbsp;Беларуси, персональные данные за&nbsp;рубеж не&nbsp;уходят.</span></li>
+        </ul>
+      </div>
+      <div>
+        <p class="label" data-r><i></i>Чего здесь нет</p>
+        <ul class="no-list" data-r>
+          <li>Связки с&nbsp;1С: остатки и&nbsp;цены помощник не&nbsp;видит</li>
+          <li>Приёма заказов: заказ по-прежнему ведёт представитель</li>
+          <li>Рассылок клиентам</li>
+        </ul>
+        <p class="muted" data-r style="margin-top:20px">Это следующие шаги. Начинаем с&nbsp;малого, чтобы вы увидели результат без перестройки работы.</p>
+      </div>
+    </div>
+    <div class="team" data-r>
+      <div class="team__faces">
+        <img src="team/aleksandr-lukashevich.webp" alt=""><img src="team/vika-akhramovich.webp" alt=""><img src="team/yulian.webp" alt=""><img src="team/timofey-novikov.webp" alt=""><img src="team/roman-turik.webp" alt=""><img src="team/mikhail-ostrov.webp" alt=""><img src="team/danila-kantsavy.webp" alt="">
+      </div>
+      <p>Команда Mary: продукт, дизайн, разработка и&nbsp;внедрение. <a class="link" href="https://maryrose.by/team">Кто мы →</a></p>
+    </div>
+  </section>
+
+  
+
+  <section class="sec">
+    <div class="sec__head">
+      <p class="label" data-r><i></i>Что можно сделать следом</p>
+      <h2 data-r>На&nbsp;карте процессов есть ещё места с&nbsp;⚡</h2>
+    </div>
+    <div class="plans">
+      <div class="plan" data-r><small>Закупка</small><h3>Расчёт заказа поставщику</h3><p>Продажи, остатки и&nbsp;товар в&nbsp;пути из&nbsp;1С. Месяцы без наличия и&nbsp;кратность коробок учитываются сами.</p></div>
+      <div class="plan" data-r><small>Маркетинг</small><h3>Акции и&nbsp;рассылки</h3><p>Акция месяца для опта, розницы и&nbsp;экспорта и&nbsp;рассылка по&nbsp;группам клиентов каждого представителя.</p></div>
+      <div class="plan" data-r><small>Тендеры</small><h3>Закупки каждое утро</h3><p>Новые тендеры по&nbsp;вашему профилю, разбор ТЗ и&nbsp;цена по&nbsp;итогам прошлых закупок.</p></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec__head">
+      <p class="label" data-r><i></i>Что дальше</p>
+      <h2 data-r>От аудита до&nbsp;первых ответов помощника</h2>
+    </div>
+    <ol class="steps" id="stepsList"></ol>
+  </section>
+
+  <section class="sec">
+    <div class="cta cta--solo" data-r>
+      <div class="cta__text">
+        <p class="label label--light"><i></i>Следующий шаг</p>
+        <h2>Расскажите, кто у&nbsp;вас технолог и&nbsp;где лежат техкарты</h2>
+        <p>С&nbsp;этого начнём. Созвонимся, пройдём по&nbsp;шагам и&nbsp;договоримся о&nbsp;запуске.</p>
+        <div class="actions">
+          <a class="btn btn--white" href="https://t.me/salesmaryai" target="_blank" rel="noopener">Написать в&nbsp;Telegram</a>
+          <a class="link link--light" href="../audit/guide.pdf" target="_blank" rel="noopener">Инструкция и&nbsp;промпты (PDF)</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" id="foot">
+  <div class="foot__body">
+    <div>
+      <p class="label"><i></i>Навигация</p>
+      <nav class="foot__nav" aria-label="Разделы сайта">
+        <a href="https://maryrose.by/">Платформа Mary</a>
+        <a href="https://sales.maryrose.by/">Разработка</a>
+        <a href="https://maryrose.by/blog.html">Блог</a>
+      </nav>
+    </div>
+    <div>
+      <p class="label"><i></i>Контакты</p>
+      <div class="foot__links">
+        <a href="https://t.me/salesmaryai" target="_blank" rel="noopener">Telegram<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg></a>
+        <a href="mailto:ceo@maryrose.by">Почта<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg></a>
+        <a href="tel:+375291898501">+375 29 189-85-01<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg></a>
+        <a href="https://www.linkedin.com/in/lukashevich-alex/" target="_blank" rel="noopener">LinkedIn<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg></a>
+      </div>
+    </div>
+    <div class="foot__info">
+      <p>ООО «Мэрироуз», УНП 193889413</p>
+      <a href="https://yandex.by/maps/-/CXUauXpB" target="_blank" rel="noopener">Беларусь, Минск,<br>ул. Чапаева, д. 3, пом. 213</a>
+      <a class="foot__up" href="#top">Наверх ↑</a>
     </div>
   </div>
-</div></section>
-
-
-
-<section><div class="w">
-  <h2 class="rv">Что можно сделать следом</h2>
-  <p class="sub rv">Когда помощник заработает, на карте есть ещё места с ⚡. Мы предлагаем идти в таком порядке.</p>
-  <div class="next">
-    <div class="card s rv"><h3>Расчёт заказа поставщику</h3><p>Продажи, остатки и товар в пути из 1С. Месяцы без наличия и кратность коробок учитываются сами.</p></div>
-    <div class="card s rv"><h3>Акции и рассылки</h3><p>Акция месяца для опта, розницы и экспорта и рассылка по группам клиентов каждого представителя.</p></div>
-    <div class="card s rv"><h3>Тендеры</h3><p>Новые закупки каждое утро, разбор ТЗ и цена по итогам прошлых тендеров.</p></div>
+  <div class="foot__bar">
+    <span>© 2026 Mary. Все права защищены</span>
+    <span class="foot__legal"><a href="https://maryrose.by/privacy.html">Политика конфиденциальности</a><a href="https://maryrose.by/terms.html">Условия использования</a></span>
   </div>
-</div></section>
-
-<section class="fin" id="fin"><div class="w">
-  <h2 class="rv">Обсудим запуск?</h2>
-  <p class="sub rv">Скажите, кто у вас технолог и где сейчас лежат техкарты. С этого начнём.</p>
-  <div class="cta rv" style="justify-content:center"><a class="btn" href="https://maryrose.by/links" target="_blank" rel="noopener">Связаться с Mary</a><a class="btn l" href="../audit/guide.pdf" target="_blank" rel="noopener">Инструкция и промпты (PDF)</a></div>
-</div></section>
-
-<footer><div class="w"><span>Mary × Милонда · декабрь 2026</span><span>maryrose.by</span></div></footer>
+</footer>
 <script>
-var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('on',e.isIntersecting)})},{threshold:.15});
-document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
+var POINTS = [
+  { title: "Собираем базу знаний", icon: "book", now: "",
+    ideas: [
+      { mary: "Вместе с технологом собираем техкарты, палитры, таблицы смешивания и каталоги четырёх брендов и изделий.", gain: "Одна база знаний, где есть всё по ассортименту." },
+      { mary: "Записываем частые вопросы мастеров и продавцов с ответами технолога.", gain: "Помощник отвечает так, как ответил бы ваш технолог." } ] },
+  { title: "Настраиваем помощника", icon: "chat", now: "",
+    ideas: [
+      { mary: "Учим отвечать только по базе: сначала уточнить уровень, седину и результат, потом советовать со ссылкой на техкарту.", gain: "Ответы по вашим продуктам, без выдумок." },
+      { mary: "Делаем режим «обучение» для новых продавцов магазинов.", gain: "Новый продавец проходит ассортимент вопросами и сразу видит ошибки." } ] },
+  { title: "Технолог проверяет", icon: "target", now: "",
+    ideas: [
+      { mary: "Технолог проверяет первые ответы в кабинете: «верно» или «поправить».", gain: "Помощник выходит к мастерам только после проверки." },
+      { mary: "Где не хватило данных, дописываем базу.", gain: "С каждой неделей вопросов к технологу меньше." } ] },
+  { title: "Запуск в Telegram", icon: "users", now: "",
+    ideas: [
+      { mary: "Открываем помощника мастерам, продавцам магазинов и дистрибьюторам.", gain: "Ответ в любое время, даже в полночь." },
+      { mary: "Вопросы, на которые в базе нет ответа, уходят технологу в кабинет.", gain: "Технолог видит только то, что действительно требует его." } ] }
+];
+var STEPS = [
+  { t: "Аудит", d: "Встреча и запись. Сделано." },
+  { t: "Карта процессов", d: "Все процессы и места для автоматизации. Сделано." },
+  { t: "Предложение", d: "Первая автоматизация. Вы его читаете." },
+  { t: "Созвон", d: "Знакомимся с технологом, обсуждаем запуск." },
+  { t: "Сбор базы", d: "Техкарты, палитры, частые вопросы." },
+  { t: "Проверка", d: "Технолог смотрит первые ответы." },
+  { t: "Запуск", d: "Помощник в Telegram для мастеров и продавцов." }
+];
+var ICONS = {
+  users: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.5 18h3"/>',
+  chat: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/><path d="M8.5 9h7M8.5 12h4.5"/>',
+  book: '<path d="M5 4.5h9.5A2.5 2.5 0 0 1 17 7v12.5H7.5A2.5 2.5 0 0 1 5 17z"/><path d="M5 17a2.5 2.5 0 0 1 2.5-2.5H17M8.5 8h5"/>',
+  target: '<circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/>'
+};
+function esc(s) { return String(s || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+document.getElementById("pointsList").innerHTML = POINTS.map(function (p, i) {
+  return '<li class="point" data-r><div class="point__head"><span class="ico"><svg viewBox="0 0 24 24">' + ICONS[p.icon] + '</svg></span><div><small>Шаг ' + (i + 1) + '</small><h3>' + esc(p.title) + '</h3>' +
+    (p.now ? '<p><b>Сейчас:</b> ' + esc(p.now) + '</p>' : '') + '</div></div><div class="point__ideas">' +
+    p.ideas.map(function (x) { return '<div class="idea"><div><small>Что делаем</small><p>' + esc(x.mary) + '</p></div><div class="is-acc"><small>Что будет готово</small><p>' + esc(x.gain) + '</p></div></div>'; }).join("") + '</div></li>';
+}).join("");
+document.getElementById("stepsList").innerHTML = STEPS.map(function (s, i) {
+  return '<li data-r><span>' + String(i + 1).padStart(2, "0") + '</span><b>' + esc(s.t) + '</b><p>' + esc(s.d) + '</p></li>';
+}).join("");
+
+/* кабинет технолога: макеты, данные условные */
+var NAV = [["q", "Вопросы"], ["kb", "База знаний"], ["learn", "Обучение"], ["check", "Проверка"]];
+var PANELS = {
+  q: function () {
+    var r = [["23:42", "Мастер · Россия", "База 7, хочу 9, что взять?", "ok"], ["23:15", "Мастер · Казахстан", "Чем нейтрализовать желтизну после осветления?", "ok"], ["22:58", "Дистрибьютор", "Есть ли сертификат на новую серию ухода?", "tech"], ["18:20", "Продавец · магазин", "Что предложить к шампуню для окрашенных?", "ok"], ["16:05", "Мастер · Беларусь", "Можно ли смешивать оттенки двух разных серий?", "tech"]];
+    return '<div class="cab__top"><h4>Вопросы</h4><span class="cab__sync"><i></i>Отвечено сразу: 3 из 5</span></div><div class="qs"><div class="qs__row qs__head"><span>Время</span><span>Кто</span><span>Вопрос</span><span>Статус</span></div>' + r.map(function (x) {
+      return '<div class="qs__row"><span>' + x[0] + '</span><b>' + x[1] + '</b><span>' + x[2] + '</span>' + (x[3] === "ok" ? '<span class="st-ok">ответил помощник</span>' : '<span class="st-tech">передан технологу</span>') + '</div>';
+    }).join("") + '</div>';
+  },
+  kb: function () {
+    var f = [["Техкарты", "свой бренд"], ["Палитры красителей", "4 бренда"], ["Таблицы смешивания", "оксиды и пропорции"], ["Уход и стайлинг", "каталоги серий"], ["Одноразовые изделия", "каталог"], ["Частые вопросы", "ответы технолога"]];
+    return '<div class="cab__top"><h4>База знаний</h4><span class="cab__btn">+ Добавить файл</span></div><div class="kb">' + f.map(function (x) {
+      return '<div class="kb__card"><i></i><b>' + x[0] + '</b><small>' + x[1] + '</small><span>в базе</span></div>';
+    }).join("") + '</div><p class="cab__hint">Помощник отвечает только по этим файлам. Добавили техкарту новинки, и он уже знает о ней.</p>';
+  },
+  learn: function () {
+    var r = [["Продавец 1", 100, "10/10"], ["Продавец 2", 70, "7/10"], ["Продавец 3", 40, "4/10"], ["Продавец 4", 10, "1/10"]];
+    return '<div class="cab__top"><h4>Обучение продавцов</h4><span class="cab__sync"><i></i>10 вопросов по ассортименту</span></div>' + r.map(function (x) {
+      return '<div class="lr__row"><b>' + x[0] + '<small>магазин</small></b><div class="lr__bar"><b style="width:' + x[1] + '%"></b></div><span>' + x[2] + '</span></div>';
+    }).join("") + '<p class="cab__hint">Видно, кто из новых продавцов прошёл ассортимент и на каких вопросах ошибся.</p>';
+  },
+  check: function () {
+    var c = [["Чем нейтрализовать желтизну после осветления?", "Тонирование с фиолетовым пигментом. Оттенок и время — по техкарте тонирующей серии."], ["Что предложить к шампуню для окрашенных?", "Маску и несмываемый уход из той же серии."]];
+    return '<div class="cab__top"><h4>Проверка технологом</h4><span class="cab__sync cab__sync--warn"><i></i>2 ответа ждут проверки</span></div><div class="ck">' + c.map(function (x) {
+      return '<div class="ck__card"><div class="ck__q">' + x[0] + '</div><div class="ck__a">' + x[1] + '</div><div class="ck__btns"><span>Верно</span><span>Поправить</span></div></div>';
+    }).join("") + '</div>';
+  }
+};
+function cab(el, key) {
+  el.innerHTML = '<div class="cab__bar"><i></i><i></i><i></i><span>Кабинет технолога</span></div><div class="cab__body"><aside class="cab__side"><img src="logo.png" alt="">' + NAV.map(function (n) { return '<span class="' + (n[0] === key ? "is-on" : "") + '">' + n[1] + '</span>'; }).join("") + '</aside><div class="cab__main">' + PANELS[key]() + '</div></div>';
+}
+cab(document.getElementById("heroCab"), "q");
+(function () {
+  var tabs = document.getElementById("cabTabs"), box = document.getElementById("mainCab"), cur = "q";
+  function draw() {
+    tabs.innerHTML = NAV.map(function (n) { return '<button type="button" role="tab" aria-selected="' + (n[0] === cur) + '" data-k="' + n[0] + '" class="' + (n[0] === cur ? "is-on" : "") + '">' + n[1] + '</button>'; }).join("");
+    cab(box, cur);
+  }
+  tabs.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; cur = b.dataset.k; draw(); });
+  draw();
+})();
+(function () {
+  var els = document.querySelectorAll("[data-r]");
+  if (!("IntersectionObserver" in window)) { els.forEach(function (e) { e.classList.add("in"); }); return; }
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle("in", e.isIntersecting); }); }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+  els.forEach(function (e) { io.observe(e); });
+})();
 </script>
-</body></html>
+</body>
+</html>
